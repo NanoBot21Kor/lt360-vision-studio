@@ -56,11 +56,12 @@ Standalone, lightweight, open-source Windows driver and offline visual drag-and-
 
 ## Quick Start
 
-1. Close **DeepCreative (`DeepCool.exe`)** and disable its autostart.
-2. Install **Python 3.10+** (x64) for Windows (enable *Add Python to PATH* during setup).
-3. Run **`setup.bat`** — installs Python dependencies from `requirements.txt`, downloads official `LibreHardwareMonitorLib.dll` (.NET Framework) into `libs/`, and creates the Start Menu shortcut.
-4. Run **`install_autostart.bat`** (approve UAC once) — registers the hidden elevated Task Scheduler task and starts the LCD service immediately.
-5. Open the editor anytime via **`Win` → `LT360` → `Enter`** (or visit `http://127.0.0.1:18540`).
+1. Download **`LT360-Vision-Studio-v1.0.0-Windows.zip`** from [Releases](https://github.com/NanoBot21Kor/lt360-vision-studio/releases/latest) and extract it to any folder (e.g., `C:\LT360-Vision-Studio`).
+2. Close **DeepCreative (`DeepCool.exe`)** and disable its autostart.
+3. Install **Python 3.10+** (x64) for Windows (enable *Add Python to PATH* during setup).
+4. Run **`setup.bat`** — installs Python dependencies from `requirements.txt`, downloads official `LibreHardwareMonitorLib.dll` (.NET Framework) into `libs/`, and creates the Start Menu shortcut.
+5. Run **`install_autostart.bat`** (approve UAC once) — registers the hidden elevated Task Scheduler task and starts the LCD service immediately.
+6. Open the editor anytime via **`Win` → `LT360` → `Enter`** (or visit `http://127.0.0.1:18540`).
 
 To remove autostart and the Start Menu shortcut completely (keeping your `config.json` and `media/`), run **`uninstall_autostart.bat`**.
 

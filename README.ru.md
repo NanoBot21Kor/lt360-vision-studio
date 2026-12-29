@@ -56,11 +56,12 @@
 
 ## Быстрый старт
 
-1. Закрой **DeepCreative (`DeepCool.exe`)** и убери его из автозагрузки.
-2. Установи **Python 3.10+** (x64) для Windows (при установке отметь *Add Python to PATH*).
-3. Запусти **`setup.bat`** — установит зависимости из `requirements.txt`, скачает официальный `LibreHardwareMonitorLib.dll` (.NET Framework) в `libs/` и создаст ярлык в меню Пуск.
-4. Запусти **`install_autostart.bat`** (один раз подтверди UAC) — создаст скрытую задачу автозапуска с правами администратора и сразу запустит экран.
-5. Открыть редактор: **`Win` → `LT360` → `Enter`** (или `http://127.0.0.1:18540`).
+1. Скачай **`LT360-Vision-Studio-v1.0.0-Windows.zip`** из раздела [Releases](https://github.com/NanoBot21Kor/lt360-vision-studio/releases/latest) и распакуй в любую папку (например, `C:\LT360-Vision-Studio`).
+2. Закрой **DeepCreative (`DeepCool.exe`)** и убери его из автозагрузки.
+3. Установи **Python 3.10+** (x64) для Windows (при установке отметь *Add Python to PATH*).
+4. Запусти **`setup.bat`** — установит зависимости из `requirements.txt`, скачает официальный `LibreHardwareMonitorLib.dll` (.NET Framework) в `libs/` и создаст ярлык в меню Пуск.
+5. Запусти **`install_autostart.bat`** (один раз подтверди UAC) — создаст скрытую задачу автозапуска с правами администратора и сразу запустит экран.
+6. Открыть редактор: **`Win` → `LT360` → `Enter`** (или `http://127.0.0.1:18540`).
 
 Для полного удаления автозапуска и ярлыка (с сохранением `config.json` и `media/`) запусти **`uninstall_autostart.bat`**.
 
