@@ -11,13 +11,19 @@
 
 Standalone, lightweight, open-source Windows driver and offline visual drag-and-drop web editor for the **DeepCool LT360 Vision** AIO cooler LCD — **no DeepCreative**, no virtual monitor driver, and zero tray clutter.
 
-![LT360 Vision Studio Demo](docs/preview_display.png)
+![DeepCool LT360 Vision running LT360 Vision Studio](docs/real_hardware.jpg)
 
-<sub>Neutral gradient demo rendered directly by the built-in <code>lt360/renderer.py</code> engine. Feel free to add real-hardware photos or editor screenshots in <code>docs/</code>.</sub>
+<sub>Running live on DeepCool LT360 Vision — animated background, custom fonts, gradients & real-time telemetry.</sub>
 
 </div>
 
 ---
+
+## Screenshots
+
+| Offline Visual Web Editor (5 Languages) | Graphic Widgets Demo (Sparkline, Arc Gauge, Bar) |
+| :---: | :---: |
+| ![Web Editor](docs/editor_ui.png) | ![Widgets Demo](docs/preview_display.png) |
 
 ## Features
 
@@ -104,7 +110,9 @@ scripts/
   open_editor.pyw               — silent Start Menu shortcut launcher
   lt360.ico                     — shortcut icon
 docs/
-  preview_display.png           — neutral demo render
+  real_hardware.jpg             — real hardware showcase photo
+  editor_ui.png                 — offline visual web editor screenshot
+  preview_display.png           — graphic widgets demo render
 ```
 
 ## Transparency & AI-Assisted Development
