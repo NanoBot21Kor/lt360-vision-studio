@@ -1,0 +1,20 @@
+# Local user state & media
+config.json
+lt360.log
+media/
+fonts/
+libs/
+*.lnk
+*.tmp
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Scratch / diagnostic artifacts
+test_*.py
+test_*.jpg
+verify_*.png
+*.bak

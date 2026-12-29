@@ -1,0 +1,2261 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LT360 Vision Studio</title>
+<style>
+  :root {
+    --bg: #090c12;
+    --panel: #101520;
+    --panel-2: #161d2b;
+    --panel-3: #1c2537;
+    --border: #253046;
+    --border-soft: rgba(255,255,255,0.06);
+    --text: #eaf1fb;
+    --muted: #8496b2;
+    --accent: #00d9ff;
+    --accent-2: #a855f7;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 1fr 410px;
+    grid-template-rows: 56px 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Header */
+  header {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: linear-gradient(180deg, #131926 0%, #0e131d 100%);
+    border-bottom: 1px solid var(--border);
+    gap: 14px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 15px; letter-spacing: 0.25px;
+  }
+  .brand-badge {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(0,217,255,0.18), rgba(168,85,247,0.22));
+    border: 1px solid rgba(0,217,255,0.5);
+    display: grid; place-items: center; font-size: 11px; color: var(--accent); font-weight: 800;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--danger); box-shadow: 0 0 8px rgba(248,113,113,0.65);
+  }
+  .dot.on { background: var(--ok); box-shadow: 0 0 9px rgba(52,211,153,0.75); }
+
+  .metrics {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .chip {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 4px 10px; font-size: 11.5px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip b { color: var(--text); font-weight: 600; margin-left: 3px; }
+  .header-actions { display: flex; gap: 6px; align-items: center; }
+  select.lang-select {
+    width: auto; padding: 4px 7px; font-size: 11px; border-radius: 6px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    cursor: pointer; font-family: inherit;
+  }
+  select.lang-select:hover { background: var(--panel-3); border-color: #3a4a6b; }
+
+  /* Buttons */
+  button {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 11px; font-size: 12px; cursor: pointer;
+    transition: background .14s, border-color .14s, transform .06s;
+    font-family: inherit;
+  }
+  button:hover { background: var(--panel-3); border-color: #3a4a6b; }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: linear-gradient(135deg, #00b8e6, #7c3aed);
+    border-color: transparent; font-weight: 600; color: #fff;
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  button.danger { color: var(--danger); border-color: rgba(248,113,113,0.3); }
+  button.danger:hover { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.6); }
+  button.active { border-color: var(--accent); color: var(--accent); background: rgba(0,217,255,0.08); }
+  button.small { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+  button.icon-btn { padding: 3px 6px; font-size: 11px; border-radius: 6px; min-width: 24px; }
+
+  /* Main canvas stage */
+  main {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; gap: 14px; overflow: auto;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(0,217,255,0.07) 0%, transparent 50%),
+      radial-gradient(circle at 50% 70%, rgba(168,85,247,0.06) 0%, transparent 55%),
+      #080b10;
+  }
+  .stage-shell {
+    padding: 10px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015));
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
+    width: min(874px, 100%);
+  }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 854 / 480;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #2a3954;
+    background: #000;
+    user-select: none;
+  }
+  .stage-wrap img {
+    width: 100%; height: 100%; display: block; pointer-events: none;
+  }
+  .guides-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .overlay-layer { position: absolute; inset: 0; }
+  .widget-handle {
+    position: absolute;
+    border: 1px dashed rgba(0,217,255,0.35);
+    border-radius: 6px;
+    cursor: grab;
+    transition: border-color .1s, background .1s;
+  }
+  .widget-handle:hover { border-color: rgba(0,217,255,0.9); background: rgba(0,217,255,0.06); }
+  .widget-handle.selected {
+    border: 2px solid var(--accent);
+    background: rgba(0,217,255,0.09);
+    cursor: grabbing;
+  }
+  .widget-handle .tag {
+    position: absolute; top: -19px; left: 0;
+    background: var(--accent); color: #041019;
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+    white-space: nowrap; display: none; pointer-events: none;
+  }
+  .widget-handle.selected .tag, .widget-handle:hover .tag { display: block; }
+
+  .stage-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: min(874px, 100%); color: var(--muted); font-size: 11.5px;
+  }
+  .admin-warn {
+    background: rgba(251,191,36,0.12);
+    border: 1px solid rgba(251,191,36,0.4);
+    color: #fde68a;
+    padding: 7px 14px; border-radius: 8px; font-size: 12px;
+    display: none; max-width: 874px; width: 100%;
+  }
+
+  /* Sidebar */
+  aside {
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    background: #0d111a;
+  }
+  .tabs button {
+    border: none; border-radius: 0; padding: 12px; font-weight: 600;
+    background: transparent; color: var(--muted);
+    border-bottom: 2px solid transparent;
+  }
+  .tabs button.active {
+    color: var(--accent); border-bottom-color: var(--accent); background: rgba(0,217,255,0.05);
+  }
+  .tab-body {
+    flex: 1; overflow-y: auto; padding: 12px 14px 20px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .tab-body::-webkit-scrollbar { width: 7px; }
+  .tab-body::-webkit-scrollbar-thumb { background: #263249; border-radius: 4px; }
+  .tab-body.hidden { display: none; }
+
+  .card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .card-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--muted); font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .section-sep {
+    height: 1px; background: var(--border-soft); margin: 2px 0;
+  }
+
+  /* Add widget dropdown */
+  .add-menu-wrap { position: relative; }
+  .add-menu {
+    position: absolute; right: 0; top: 30px; z-index: 30;
+    background: #141c2b; border: 1px solid #334360; border-radius: 10px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    padding: 6px; width: 225px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .add-menu .group {
+    font-size: 10px; text-transform: uppercase; color: #64748b;
+    padding: 6px 8px 2px; letter-spacing: 0.6px; font-weight: 700;
+  }
+  .add-menu button {
+    border: none; background: transparent; text-align: left;
+    padding: 6px 9px; border-radius: 6px; font-size: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .add-menu button:hover { background: rgba(0,217,255,0.12); color: var(--accent); }
+
+  /* Layer list */
+  .widget-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+  .w-item {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 7px; border-radius: 7px;
+    background: rgba(255,255,255,0.02); border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .w-item:hover { background: rgba(255,255,255,0.05); }
+  .w-item.selected { border-color: var(--accent); background: rgba(0,217,255,0.09); }
+  .w-item .swatch {
+    width: 15px; height: 15px; border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0;
+  }
+  .w-item .name {
+    flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .w-item .type-tag {
+    font-size: 9.5px; color: var(--muted); background: rgba(255,255,255,0.06);
+    padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
+  }
+  .layer-actions { display: flex; gap: 4px; align-items: center; }
+
+  /* Form controls */
+  label.row {
+    display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 8px;
+  }
+  label.row > span { color: var(--muted); font-size: 12px; }
+  .inline { display: flex; align-items: center; gap: 6px; }
+  .inline > * { flex: 1; min-width: 0; }
+  .val-badge {
+    flex: 0 0 42px !important; text-align: right; color: var(--text);
+    font-variant-numeric: tabular-nums; font-size: 11px;
+  }
+
+  input[type="text"], input[type="number"], select {
+    width: 100%; background: #0c111b; color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 12px;
+    font-family: inherit;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  input[type="color"] {
+    width: 100%; height: 28px; padding: 1px; border: 1px solid var(--border);
+    border-radius: 6px; background: #0c111b; cursor: pointer;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+  .grad-preview {
+    height: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16);
+  }
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: #0c111b; padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .seg.seg3 { grid-template-columns: 1fr 1fr 1fr; }
+  .seg button { border: none; background: transparent; padding: 5px 6px; font-size: 11px; border-radius: 6px; }
+  .seg button.active { background: var(--accent); color: #041019; font-weight: 700; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 5px; }
+  .preset-chip {
+    width: 26px; height: 20px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.25);
+    cursor: pointer; padding: 0;
+  }
+  .media-list { display: flex; flex-direction: column; gap: 4px; max-height: 170px; overflow-y: auto; }
+  .media-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 8px; border-radius: 7px; background: #0c111b; border: 1px solid var(--border);
+    cursor: pointer; font-size: 11.5px;
+  }
+  .media-item:hover { border-color: var(--accent); }
+  .media-item.active { border-color: var(--accent); background: rgba(0,217,255,0.1); }
+  .media-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">LT</div>
+      <span>LT360 Vision Studio</span>
+      <span id="usbDot" class="dot" data-i18n-title="usb_status" title="USB status"></span>
+    </div>
+    <div class="metrics">
+      <span class="chip">CPU <b id="mCpu">--</b></span>
+      <span class="chip">GPU <b id="mGpu">--</b></span>
+      <span class="chip">VRAM <b id="mVram">--</b></span>
+      <span class="chip">RAM <b id="mRam">--</b></span>
+      <span class="chip">FPS <b id="mFps">--</b></span>
+    </div>
+    <div class="header-actions">
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="ru">RU</option>
+        <option value="zh">中文</option>
+        <option value="de">DE</option>
+        <option value="es">ES</option>
+      </select>
+      <button id="btnExport" class="small" data-i18n="export" data-i18n-title="export_title" title="Save theme to JSON">Экспорт</button>
+      <button id="btnImport" class="small" data-i18n="import" data-i18n-title="import_title" title="Load theme from JSON">Импорт</button>
+      <input type="file" id="importInput" accept=".json" class="hidden" />
+      <button id="btnPause" class="small" data-i18n="pause">Пауза</button>
+      <button id="btnReconnect" class="small">USB</button>
+      <button id="btnShutdown" class="small danger" data-i18n="shutdown" data-i18n-title="shutdown_title" title="Stop background service">Выключить</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="admin-warn" id="adminWarn" data-i18n-html="admin_warn">
+      Температура CPU не прочитана (для Ryzen через PawnIO нужны права администратора). Запусти через <b>install_autostart.bat</b> или <b>run_admin.bat</b>.
+    </div>
+    <div class="stage-shell">
+      <div class="stage-wrap" id="stage">
+        <img id="previewImg" alt="Preview 854x480" />
+        <svg class="guides-layer" id="guidesSvg" viewBox="0 0 854 480" preserveAspectRatio="none"></svg>
+        <div class="overlay-layer" id="overlayLayer"></div>
+      </div>
+    </div>
+    <div class="stage-bar">
+      <span data-i18n-html="stage_hint">Перетаскивай виджеты — есть прилипание к центрам и краям соседей (<b>Alt</b> отключает магнит). Стрелки: 1 px, Shift: 10 px.</span>
+      <span id="saveStatus" style="color:var(--ok);font-size:11px;"></span>
+    </div>
+  </main>
+
+  <aside>
+    <div class="tabs">
+      <button id="tabBtnWidgets" class="active" data-i18n="tab_widgets">Виджеты</button>
+      <button id="tabBtnBg" data-i18n="tab_bg">Фон и экран</button>
+    </div>
+
+    <!-- WIDGETS TAB -->
+    <div class="tab-body" id="tabWidgets">
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="layers_title">Слои экрана</span>
+          <div class="add-menu-wrap">
+            <button id="btnAddMenu" class="small primary" data-i18n="add_btn">+ Добавить</button>
+            <div id="addMenu" class="add-menu hidden">
+              <div class="group" data-i18n="grp_gfx">Графика</div>
+              <button data-add="sparkline" data-i18n="add_sparkline">📈 Мини-график (Спарклайн)</button>
+              <button data-add="bar" data-i18n="add_bar">▬ Тонкая полоска (Bar)</button>
+              <button data-add="gauge" data-i18n="add_gauge">◔ Кольцо (Arc Gauge)</button>
+              <div class="group" data-i18n="grp_sensors">Датчики GPU / CPU</div>
+              <button data-add="gpu_vram" data-i18n="add_gpu_vram">GPU VRAM (ГБ)</button>
+              <button data-add="gpu_vram_pct" data-i18n="add_gpu_vram_pct">GPU VRAM (%)</button>
+              <button data-add="gpu_power" data-i18n="add_gpu_power">GPU Мощность (W)</button>
+              <button data-add="gpu_clock" data-i18n="add_gpu_clock">GPU Частота (MHz)</button>
+              <button data-add="cpu_power" data-i18n="add_cpu_power">CPU Мощность (W)</button>
+              <div class="group" data-i18n="grp_other">Прочее</div>
+              <button data-add="text" data-i18n="add_text">✎ Свой текст</button>
+            </div>
+          </div>
+        </div>
+        <div class="widget-list" id="widgetList"></div>
+      </div>
+
+      <div class="card" id="widgetInspector">
+        <div class="card-title">
+          <span id="inspTitle">Виджет</span>
+          <div class="layer-actions">
+            <button id="btnMoveUp" class="icon-btn" data-i18n-title="move_up" title="Поднять слой вверх">▲</button>
+            <button id="btnMoveDown" class="icon-btn" data-i18n-title="move_down" title="Опустить слой вниз">▼</button>
+            <button id="btnDupWidget" class="icon-btn" data-i18n-title="duplicate" title="Дублировать">⧉</button>
+            <button id="btnDeleteWidget" class="icon-btn danger" data-i18n-title="delete" title="Удалить">✕</button>
+          </div>
+        </div>
+
+        <label class="row">
+          <span data-i18n="lbl_name">Подпись</span>
+          <input type="text" id="wLabel" />
+        </label>
+
+        <!-- Text-only controls -->
+        <div id="textOnlyBox" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="row">
+            <span data-i18n="lbl_format">Формат</span>
+            <input type="text" id="wFormat" />
+          </label>
+          <div class="presets" id="formatPresets"></div>
+        </div>
+
+        <!-- Graphic-only controls (sparkline, bar, gauge) -->
+        <div id="gfxOnlyBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="row">
+            <span data-i18n="lbl_metric">Метрика</span>
+            <select id="wMetric">
+              <option value="cpu_temp" data-i18n="m_cpu_temp">CPU Температура (°C)</option>
+              <option value="cpu_load" data-i18n="m_cpu_load">CPU Загрузка (%)</option>
+              <option value="gpu_temp" data-i18n="m_gpu_temp">GPU Температура (°C)</option>
+              <option value="gpu_load" data-i18n="m_gpu_load">GPU Загрузка (%)</option>
+              <option value="gpu_vram_pct" data-i18n="m_gpu_vram_pct">GPU VRAM (%)</option>
+              <option value="ram" data-i18n="m_ram">RAM (%)</option>
+              <option value="cpu_power" data-i18n="m_cpu_power">CPU Мощность (W)</option>
+              <option value="gpu_power" data-i18n="m_gpu_power">GPU Мощность (W)</option>
+            </select>
+          </label>
+          <label class="row">
+            <span id="wWidthLabel" data-i18n="lbl_width">Ширина</span>
+            <div class="inline">
+              <input type="range" id="wWidth" min="30" max="600" />
+              <span class="val-badge" id="wWidthVal">180</span>
+            </div>
+          </label>
+          <label class="row" id="wHeightRow">
+            <span data-i18n="lbl_height">Высота</span>
+            <div class="inline">
+              <input type="range" id="wHeight" min="4" max="180" />
+              <span class="val-badge" id="wHeightVal">44</span>
+            </div>
+          </label>
+          <label class="row" id="wThickRow">
+            <span data-i18n="lbl_thickness">Толщина линии</span>
+            <div class="inline">
+              <input type="range" id="wThick" min="1" max="20" />
+              <span class="val-badge" id="wThickVal">3</span>
+            </div>
+          </label>
+          <label class="row" id="wFillAlphaRow">
+            <span data-i18n="lbl_fill_alpha">Дымка снизу</span>
+            <div class="inline">
+              <input type="range" id="wFillAlpha" min="0" max="100" />
+              <span class="val-badge" id="wFillAlphaVal">32%</span>
+            </div>
+          </label>
+          <label class="row">
+            <span data-i18n="lbl_track">Подложка/трек</span>
+            <div class="inline">
+              <input type="color" id="wTrackColor" style="flex:0 0 46px;" />
+              <input type="range" id="wTrackOp" min="0" max="100" />
+              <span class="val-badge" id="wTrackOpVal">18%</span>
+            </div>
+          </label>
+          <label class="row">
+            <span data-i18n="lbl_range">Диапазон</span>
+            <div class="inline">
+              <input type="number" id="wMinVal" min="0" max="500" />
+              <input type="number" id="wMaxVal" min="1" max="1000" />
+            </div>
+          </label>
+          <label class="row" id="wShowValRow">
+            <span data-i18n="lbl_show_val">Цифра в центре</span>
+            <input type="checkbox" id="wShowVal" />
+          </label>
+        </div>
+
+        <!-- Font controls (shown for text + gauge center value) -->
+        <div id="fontBox" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="row">
+            <span data-i18n="lbl_font">Шрифт</span>
+            <select id="wFont"></select>
+          </label>
+          <label class="row">
+            <span data-i18n="lbl_font_size">Размер шрифта</span>
+            <div class="inline">
+              <input type="range" id="wFontSize" min="10" max="180" />
+              <span class="val-badge" id="wFontSizeVal">40</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="section-sep"></div>
+        <div class="card-title" data-i18n="sec_color">Цвет и градиент</div>
+        <div class="seg">
+          <button id="fillSolid" data-i18n="fill_solid">Сплошной</button>
+          <button id="fillGrad" data-i18n="fill_grad">Градиент</button>
+        </div>
+        <div id="solidBox">
+          <label class="row">
+            <span data-i18n="lbl_color">Цвет</span>
+            <input type="color" id="wColor" />
+          </label>
+        </div>
+        <div id="gradBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <div id="gradPreview" class="grad-preview"></div>
+          <label class="row">
+            <span data-i18n="lbl_color_12">Цвет 1 → 2</span>
+            <div class="inline">
+              <input type="color" id="wGrad1" />
+              <input type="color" id="wGrad2" />
+            </div>
+          </label>
+          <label class="row">
+            <span data-i18n="lbl_angle">Угол</span>
+            <div class="inline">
+              <input type="range" id="wGradAngle" min="0" max="360" />
+              <span class="val-badge" id="wGradAngleVal">0°</span>
+            </div>
+          </label>
+          <div class="presets" id="gradPresets"></div>
+        </div>
+
+        <div class="section-sep"></div>
+        <div class="card-title">
+          <span data-i18n="sec_dyn_temp">Умный цвет по температуре</span>
+          <input type="checkbox" id="wDynTemp" />
+        </div>
+        <div id="dynTempBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="row">
+            <span data-i18n="lbl_thresholds">Пороги (°C)</span>
+            <div class="inline">
+              <input type="number" id="wTempWarn" min="40" max="95" data-i18n-title="tip_temp_warn" title="Warm threshold" />
+              <input type="number" id="wTempHot" min="50" max="105" data-i18n-title="tip_temp_hot" title="Hot threshold" />
+            </div>
+          </label>
+          <label class="row">
+            <span data-i18n="lbl_temp_colors">Норма / Тёпл / Гор</span>
+            <div class="inline">
+              <input type="color" id="wColCool" />
+              <input type="color" id="wColWarn" />
+              <input type="color" id="wColHot" />
+            </div>
+          </label>
+        </div>
+
+        <div class="section-sep"></div>
+        <div class="card-title" data-i18n="sec_effects">Обводка, тень и плашка</div>
+        <label class="row" id="strokeRow">
+          <span data-i18n="lbl_stroke">Обводка</span>
+          <div class="inline">
+            <input type="range" id="wStrokeW" min="0" max="10" />
+            <input type="color" id="wStrokeColor" style="flex:0 0 46px;" />
+            <span class="val-badge" id="wStrokeWVal">0</span>
+          </div>
+        </label>
+        <label class="row">
+          <span data-i18n="lbl_shadow">Тень</span>
+          <div class="inline">
+            <input type="checkbox" id="wShadow" style="flex:0 0 18px;" />
+            <input type="range" id="wShadowOff" min="1" max="12" />
+            <span class="val-badge" id="wShadowOffVal">3</span>
+          </div>
+        </label>
+        <label class="row">
+          <span data-i18n="lbl_pill">Подложка</span>
+          <div class="inline">
+            <input type="checkbox" id="wPill" style="flex:0 0 18px;" />
+            <input type="color" id="wPillColor" style="flex:0 0 46px;" />
+            <input type="range" id="wPillOpacity" min="0" max="100" />
+            <span class="val-badge" id="wPillOpacityVal">60%</span>
+          </div>
+        </label>
+        <label class="row">
+          <span data-i18n="lbl_radius">Скругление</span>
+          <div class="inline">
+            <input type="range" id="wPillRadius" min="0" max="50" />
+            <span class="val-badge" id="wPillRadiusVal">14</span>
+          </div>
+        </label>
+
+        <div class="section-sep"></div>
+        <div class="card-title" data-i18n="sec_position">Позиция (854×480)</div>
+        <label class="row">
+          <span data-i18n="lbl_xy">X / Y (снизу)</span>
+          <div class="inline">
+            <input type="number" id="wX" min="0" max="854" />
+            <input type="number" id="wY" min="0" max="480" />
+          </div>
+        </label>
+        <div class="inline">
+          <button id="btnCenterX" class="small" data-i18n="center_x">По центру X</button>
+          <button id="btnCenterY" class="small" data-i18n="center_y">По центру Y</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACKGROUND & SCREEN TAB -->
+    <div class="tab-body hidden" id="tabBg">
+      <div class="card">
+        <div class="card-title" data-i18n="sec_bg">Фон экрана</div>
+        <div class="seg seg3">
+          <button id="bgModeMedia" data-i18n="bg_media">Файл</button>
+          <button id="bgModeGrad" data-i18n="bg_grad">Градиент</button>
+          <button id="bgModeColor" data-i18n="bg_color">Цвет</button>
+        </div>
+
+        <div id="bgMediaBox" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="inline">
+            <button id="btnBrowseMedia" class="primary" data-i18n="bg_browse">Выбрать на ПК</button>
+            <button id="btnUploadTrigger" data-i18n="bg_upload">Загрузить файл</button>
+          </div>
+          <input type="file" id="uploadInput" class="hidden"
+                 accept=".gif,.mp4,.webm,.mov,.mkv,.avi,.m4v,.png,.jpg,.jpeg,.webp,.bmp" />
+          <label class="row">
+            <span data-i18n="lbl_path">Путь</span>
+            <input type="text" id="bgPath" placeholder="C:\...\animation.gif" />
+          </label>
+          <label class="row">
+            <span data-i18n="lbl_fit">Масштаб</span>
+            <select id="bgFit">
+              <option value="cover" data-i18n="fit_cover">Заполнить (cover)</option>
+              <option value="contain" data-i18n="fit_contain">Вписать (contain)</option>
+            </select>
+          </label>
+          <div class="card-title" style="margin-top:2px;" data-i18n="saved_media">Сохранённые фоны</div>
+          <div class="media-list" id="mediaList"></div>
+        </div>
+
+        <div id="bgColorBox" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="row">
+            <span data-i18n="lbl_color1">Цвет 1</span>
+            <input type="color" id="bgColor1" />
+          </label>
+          <div id="bgGradOnly" style="display:flex;flex-direction:column;gap:8px;">
+            <label class="row">
+              <span data-i18n="lbl_color2">Цвет 2</span>
+              <input type="color" id="bgColor2" />
+            </label>
+            <label class="row">
+              <span data-i18n="lbl_angle">Угол</span>
+              <div class="inline">
+                <input type="range" id="bgGradAngle" min="0" max="360" />
+                <span class="val-badge" id="bgGradAngleVal">135°</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="section-sep"></div>
+        <label class="row">
+          <span data-i18n="lbl_dim">Общее затемнение</span>
+          <div class="inline">
+            <input type="range" id="bgDim" min="0" max="80" />
+            <span class="val-badge" id="bgDimVal">20%</span>
+          </div>
+        </label>
+        <label class="row">
+          <span data-i18n="lbl_vig_top">Виньетка сверху</span>
+          <div class="inline">
+            <input type="range" id="bgVigTop" min="0" max="80" />
+            <span class="val-badge" id="bgVigTopVal">0%</span>
+          </div>
+        </label>
+        <label class="row">
+          <span data-i18n="lbl_vig_bot">Виньетка снизу</span>
+          <div class="inline">
+            <input type="range" id="bgVigBot" min="0" max="80" />
+            <span class="val-badge" id="bgVigBotVal">0%</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-i18n="sec_device">Экран LT360 Vision</div>
+        <label class="row">
+          <span data-i18n="lbl_brightness">Яркость</span>
+          <div class="inline">
+            <input type="range" id="dBright" min="0" max="100" />
+            <span class="val-badge" id="dBrightVal">100%</span>
+          </div>
+        </label>
+        <label class="row">
+          <span data-i18n="lbl_rotation">Поворот</span>
+          <select id="dRotate">
+            <option value="90" data-i18n="rot_90">90° против часовой (LT360 штатно)</option>
+            <option value="270" data-i18n="rot_270">90° по часовой (180° от штатного)</option>
+            <option value="0" data-i18n="rot_0">0° (без поворота)</option>
+            <option value="180" data-i18n="rot_180">180°</option>
+          </select>
+        </label>
+        <label class="row">
+          <span data-i18n="lbl_fps">FPS (GIF/видео)</span>
+          <div class="inline">
+            <input type="range" id="dFps" min="1" max="30" />
+            <span class="val-badge" id="dFpsVal">20</span>
+          </div>
+        </label>
+        <label class="row">
+          <span data-i18n="lbl_quality">Качество JPEG</span>
+          <div class="inline">
+            <input type="range" id="dQuality" min="50" max="95" />
+            <span class="val-badge" id="dQualityVal">82</span>
+          </div>
+        </label>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const GRAD_PRESETS = [
+  ["#4ade80", "#facc15"],
+  ["#fb923c", "#ef4444"],
+  ["#ff0844", "#ffb199"],
+  ["#00f5ff", "#a855f7"],
+  ["#f472b6", "#38bdf8"],
+  ["#fde047", "#f97316"],
+  ["#67e8f9", "#3b82f6"],
+  ["#f8fafc", "#94a3b8"],
+];
+
+const I18N = {
+  en: {
+    usb_status: "USB status",
+    export: "Export",
+    export_title: "Save theme to JSON",
+    import: "Import",
+    import_title: "Load theme from JSON",
+    pause: "Pause",
+    resume: "Resume",
+    shutdown: "Shutdown",
+    shutdown_title: "Stop background service",
+    admin_warn: "CPU temperature is unavailable (LibreHardwareMonitor / PawnIO requires admin rights). Launch via <b>install_autostart.bat</b> or <b>run_admin.bat</b>.",
+    stage_hint: "Drag widgets — snaps to screen center and neighbor centers/edges (<b>Alt</b> disables snap). Arrows: 1 px, Shift: 10 px.",
+    shutdown_confirm: "Stop the LT360 Vision background service? (The screen will turn off; restart via the Start Menu shortcut.)",
+    shutdown_stopped: "LT360 Vision background service stopped. Re-launch via the Start Menu shortcut.",
+    saved: "Saved",
+    saved_ok: "✓ Saved",
+    exported_ok: "✓ Theme exported",
+    imported_ok: "✓ Theme loaded",
+    import_err: "Failed to read theme JSON file.",
+    tab_widgets: "Widgets",
+    tab_bg: "Background & Display",
+    layers_title: "Screen layers",
+    add_btn: "+ Add",
+    grp_gfx: "Graphics",
+    grp_sensors: "GPU / CPU Sensors",
+    grp_other: "Other",
+    add_sparkline: "📈 Sparkline graph",
+    add_bar: "▬ Thin progress bar",
+    add_gauge: "◔ Arc gauge",
+    add_gpu_vram: "GPU VRAM (GB)",
+    add_gpu_vram_pct: "GPU VRAM (%)",
+    add_gpu_power: "GPU Power (W)",
+    add_gpu_clock: "GPU Clock (MHz)",
+    add_cpu_power: "CPU Power (W)",
+    add_text: "✎ Custom text",
+    move_up: "Move layer up",
+    move_down: "Move layer down",
+    duplicate: "Duplicate",
+    delete: "Delete",
+    copy_suffix: "copy",
+    lbl_name: "Label",
+    lbl_format: "Format",
+    lbl_metric: "Metric",
+    m_cpu_temp: "CPU Temp (°C)",
+    m_cpu_load: "CPU Load (%)",
+    m_gpu_temp: "GPU Temp (°C)",
+    m_gpu_load: "GPU Load (%)",
+    m_gpu_vram_pct: "GPU VRAM (%)",
+    m_ram: "RAM (%)",
+    m_cpu_power: "CPU Power (W)",
+    m_gpu_power: "GPU Power (W)",
+    lbl_width: "Width",
+    lbl_diameter: "Diameter",
+    lbl_height: "Height",
+    lbl_thickness: "Line width",
+    lbl_fill_alpha: "Fill haze",
+    lbl_track: "Track / backdrop",
+    lbl_range: "Range",
+    lbl_show_val: "Center value",
+    lbl_font: "Font",
+    lbl_font_size: "Font size",
+    sec_color: "Color & Gradient",
+    fill_solid: "Solid",
+    fill_grad: "Gradient",
+    lbl_color: "Color",
+    lbl_color_12: "Color 1 → 2",
+    lbl_angle: "Angle",
+    sec_dyn_temp: "Dynamic temperature color",
+    lbl_thresholds: "Thresholds (°C)",
+    tip_temp_warn: "Warm threshold",
+    tip_temp_hot: "Hot threshold",
+    lbl_temp_colors: "Cool / Warm / Hot",
+    sec_effects: "Stroke, shadow & pill",
+    lbl_stroke: "Stroke",
+    lbl_shadow: "Shadow",
+    lbl_pill: "Backdrop",
+    lbl_radius: "Corner radius",
+    sec_position: "Position (854×480)",
+    lbl_xy: "X / Y (bottom)",
+    center_x: "Center X",
+    center_y: "Center Y",
+    sec_bg: "Screen background",
+    bg_media: "File",
+    bg_grad: "Gradient",
+    bg_color: "Color",
+    bg_browse: "Pick on PC",
+    bg_upload: "Upload file",
+    lbl_path: "Path",
+    lbl_fit: "Fit",
+    fit_cover: "Fill (cover)",
+    fit_contain: "Fit (contain)",
+    saved_media: "Saved backgrounds",
+    media_empty: "Empty — click \"Pick on PC\" or \"Upload file\".",
+    unit_mb: "MB",
+    lbl_color1: "Color 1",
+    lbl_color2: "Color 2",
+    lbl_dim: "Global dim",
+    lbl_vig_top: "Top vignette",
+    lbl_vig_bot: "Bottom vignette",
+    sec_device: "LT360 Vision Display",
+    lbl_brightness: "Brightness",
+    lbl_rotation: "Rotation",
+    rot_90: "90° CCW (LT360 default)",
+    rot_270: "90° CW (flipped 180°)",
+    rot_0: "0° (no rotation)",
+    rot_180: "180°",
+    lbl_fps: "FPS (GIF/video)",
+    lbl_quality: "JPEG quality",
+    type_clock: "Clock",
+    type_date: "Date",
+    type_cpu_temp: "CPU °C",
+    type_cpu_load: "CPU %",
+    type_cpu_clock: "CPU GHz",
+    type_cpu_power: "CPU W",
+    type_gpu_temp: "GPU °C",
+    type_gpu_load: "GPU %",
+    type_gpu_vram: "VRAM",
+    type_gpu_vram_pct: "VRAM %",
+    type_gpu_power: "GPU W",
+    type_gpu_clock: "GPU MHz",
+    type_ram: "RAM",
+    type_text: "Text",
+    type_sparkline: "Graph",
+    type_bar: "Bar",
+    type_gauge: "Gauge",
+    new_sparkline: "CPU Graph",
+    new_bar: "GPU Bar",
+    new_gauge: "CPU Gauge",
+    new_text: "Custom text",
+    p_hms: "HH:MM:SS",
+    p_hm: "HH:MM",
+    p_12h: "12h",
+    p_dmy: "DD.MM.YYYY",
+    p_dm: "DD.MM",
+    p_day_dm: "Day, DD.MM",
+    p_num: "Number",
+  },
+  ru: {
+    usb_status: "Статус USB",
+    export: "Экспорт",
+    export_title: "Сохранить тему в JSON",
+    import: "Импорт",
+    import_title: "Загрузить тему из JSON",
+    pause: "Пауза",
+    resume: "Старт",
+    shutdown: "Выключить",
+    shutdown_title: "Остановить фоновую службу",
+    admin_warn: "Температура CPU не прочитана (для LibreHardwareMonitor / PawnIO нужны права администратора). Запусти через <b>install_autostart.bat</b> или <b>run_admin.bat</b>.",
+    stage_hint: "Перетаскивай виджеты — есть прилипание к центрам и краям соседей (<b>Alt</b> отключает магнит). Стрелки: 1 px, Shift: 10 px.",
+    shutdown_confirm: "Выключить фоновую службу LT360 Vision? (Экран погаснет, запустить снова можно через ярлык в меню Пуск)",
+    shutdown_stopped: "Фоновая служба LT360 Vision остановлена. Чтобы запустить её снова, открой ярлык «LT360 Vision Редактор» в меню Пуск.",
+    saved: "Сохранено",
+    saved_ok: "✓ Сохранено",
+    exported_ok: "✓ Тема экспортирована",
+    imported_ok: "✓ Тема загружена",
+    import_err: "Не удалось прочитать JSON-файл темы.",
+    tab_widgets: "Виджеты",
+    tab_bg: "Фон и экран",
+    layers_title: "Слои экрана",
+    add_btn: "+ Добавить",
+    grp_gfx: "Графика",
+    grp_sensors: "Датчики GPU / CPU",
+    grp_other: "Прочее",
+    add_sparkline: "📈 Мини-график (Спарклайн)",
+    add_bar: "▬ Тонкая полоска (Bar)",
+    add_gauge: "◔ Кольцо (Arc Gauge)",
+    add_gpu_vram: "GPU VRAM (ГБ)",
+    add_gpu_vram_pct: "GPU VRAM (%)",
+    add_gpu_power: "GPU Мощность (W)",
+    add_gpu_clock: "GPU Частота (MHz)",
+    add_cpu_power: "CPU Мощность (W)",
+    add_text: "✎ Свой текст",
+    move_up: "Поднять слой вверх",
+    move_down: "Опустить слой вниз",
+    duplicate: "Дублировать",
+    delete: "Удалить",
+    copy_suffix: "копия",
+    lbl_name: "Подпись",
+    lbl_format: "Формат",
+    lbl_metric: "Метрика",
+    m_cpu_temp: "CPU Температура (°C)",
+    m_cpu_load: "CPU Загрузка (%)",
+    m_gpu_temp: "GPU Температура (°C)",
+    m_gpu_load: "GPU Загрузка (%)",
+    m_gpu_vram_pct: "GPU VRAM (%)",
+    m_ram: "RAM (%)",
+    m_cpu_power: "CPU Мощность (W)",
+    m_gpu_power: "GPU Мощность (W)",
+    lbl_width: "Ширина",
+    lbl_diameter: "Диаметр",
+    lbl_height: "Высота",
+    lbl_thickness: "Толщина линии",
+    lbl_fill_alpha: "Дымка снизу",
+    lbl_track: "Подложка/трек",
+    lbl_range: "Диапазон",
+    lbl_show_val: "Цифра в центре",
+    lbl_font: "Шрифт",
+    lbl_font_size: "Размер шрифта",
+    sec_color: "Цвет и градиент",
+    fill_solid: "Сплошной",
+    fill_grad: "Градиент",
+    lbl_color: "Цвет",
+    lbl_color_12: "Цвет 1 → 2",
+    lbl_angle: "Угол",
+    sec_dyn_temp: "Умный цвет по температуре",
+    lbl_thresholds: "Пороги (°C)",
+    tip_temp_warn: "Начало нагрева",
+    tip_temp_hot: "Горячо",
+    lbl_temp_colors: "Норма / Тёпл / Гор",
+    sec_effects: "Обводка, тень и плашка",
+    lbl_stroke: "Обводка",
+    lbl_shadow: "Тень",
+    lbl_pill: "Подложка",
+    lbl_radius: "Скругление",
+    sec_position: "Позиция (854×480)",
+    lbl_xy: "X / Y (снизу)",
+    center_x: "По центру X",
+    center_y: "По центру Y",
+    sec_bg: "Фон экрана",
+    bg_media: "Файл",
+    bg_grad: "Градиент",
+    bg_color: "Цвет",
+    bg_browse: "Выбрать на ПК",
+    bg_upload: "Загрузить файл",
+    lbl_path: "Путь",
+    lbl_fit: "Масштаб",
+    fit_cover: "Заполнить (cover)",
+    fit_contain: "Вписать (contain)",
+    saved_media: "Сохранённые фоны",
+    media_empty: "Пока пусто — нажми «Выбрать на ПК» или «Загрузить файл».",
+    unit_mb: "МБ",
+    lbl_color1: "Цвет 1",
+    lbl_color2: "Цвет 2",
+    lbl_dim: "Общее затемнение",
+    lbl_vig_top: "Виньетка сверху",
+    lbl_vig_bot: "Виньетка снизу",
+    sec_device: "Экран LT360 Vision",
+    lbl_brightness: "Яркость",
+    lbl_rotation: "Поворот",
+    rot_90: "90° против часовой (LT360 штатно)",
+    rot_270: "90° по часовой (180° от штатного)",
+    rot_0: "0° (без поворота)",
+    rot_180: "180°",
+    lbl_fps: "FPS (GIF/видео)",
+    lbl_quality: "Качество JPEG",
+    type_clock: "Часы",
+    type_date: "Дата",
+    type_cpu_temp: "CPU °C",
+    type_cpu_load: "CPU %",
+    type_cpu_clock: "CPU GHz",
+    type_cpu_power: "CPU W",
+    type_gpu_temp: "GPU °C",
+    type_gpu_load: "GPU %",
+    type_gpu_vram: "VRAM",
+    type_gpu_vram_pct: "VRAM %",
+    type_gpu_power: "GPU W",
+    type_gpu_clock: "GPU MHz",
+    type_ram: "RAM",
+    type_text: "Текст",
+    type_sparkline: "График",
+    type_bar: "Полоска",
+    type_gauge: "Кольцо",
+    new_sparkline: "График CPU",
+    new_bar: "Полоска GPU",
+    new_gauge: "Кольцо CPU",
+    new_text: "Свой текст",
+    p_hms: "ЧЧ:ММ:СС",
+    p_hm: "ЧЧ:ММ",
+    p_12h: "12ч",
+    p_dmy: "ДД.ММ.ГГГГ",
+    p_dm: "ДД.ММ",
+    p_day_dm: "День, ДД.ММ",
+    p_num: "Число",
+  },
+  zh: {
+    usb_status: "USB 状态",
+    export: "导出",
+    export_title: "将主题保存为 JSON",
+    import: "导入",
+    import_title: "从 JSON 加载主题",
+    pause: "暂停",
+    resume: "继续",
+    shutdown: "关闭",
+    shutdown_title: "停止后台服务",
+    admin_warn: "无法读取 CPU 温度（LibreHardwareMonitor / PawnIO 需要管理员权限）。请通过 <b>install_autostart.bat</b> 或 <b>run_admin.bat</b> 启动。",
+    stage_hint: "拖动小部件可自动吸附到中心与相邻边缘（按住 <b>Alt</b> 禁用吸附）。方向键：1 px，Shift：10 px。",
+    shutdown_confirm: "停止 LT360 Vision 后台服务？（屏幕将关闭，可从开始菜单快捷方式重新启动。）",
+    shutdown_stopped: "LT360 Vision 后台服务已停止。请通过开始菜单快捷方式重新启动。",
+    saved: "已保存",
+    saved_ok: "✓ 已保存",
+    exported_ok: "✓ 主题已导出",
+    imported_ok: "✓ 主题已导入",
+    import_err: "无法读取主题 JSON 文件。",
+    tab_widgets: "小部件",
+    tab_bg: "背景与屏幕",
+    layers_title: "屏幕图层",
+    add_btn: "+ 添加",
+    grp_gfx: "图形",
+    grp_sensors: "GPU / CPU 传感器",
+    grp_other: "其他",
+    add_sparkline: "📈 迷你折线图 (Sparkline)",
+    add_bar: "▬ 细进度条 (Bar)",
+    add_gauge: "◔ 圆弧仪表 (Arc Gauge)",
+    add_gpu_vram: "GPU 显存 (GB)",
+    add_gpu_vram_pct: "GPU 显存 (%)",
+    add_gpu_power: "GPU 功耗 (W)",
+    add_gpu_clock: "GPU 频率 (MHz)",
+    add_cpu_power: "CPU 功耗 (W)",
+    add_text: "✎ 自定义文本",
+    move_up: "上移图层",
+    move_down: "下移图层",
+    duplicate: "复制",
+    delete: "删除",
+    copy_suffix: "副本",
+    lbl_name: "名称",
+    lbl_format: "格式",
+    lbl_metric: "指标",
+    m_cpu_temp: "CPU 温度 (°C)",
+    m_cpu_load: "CPU 占用 (%)",
+    m_gpu_temp: "GPU 温度 (°C)",
+    m_gpu_load: "GPU 占用 (%)",
+    m_gpu_vram_pct: "GPU 显存 (%)",
+    m_ram: "内存 RAM (%)",
+    m_cpu_power: "CPU 功耗 (W)",
+    m_gpu_power: "GPU 功耗 (W)",
+    lbl_width: "宽度",
+    lbl_diameter: "直径",
+    lbl_height: "高度",
+    lbl_thickness: "线条粗细",
+    lbl_fill_alpha: "底部渐变",
+    lbl_track: "轨道/背景",
+    lbl_range: "范围",
+    lbl_show_val: "中心数值",
+    lbl_font: "字体",
+    lbl_font_size: "字号",
+    sec_color: "颜色与渐变",
+    fill_solid: "纯色",
+    fill_grad: "渐变",
+    lbl_color: "颜色",
+    lbl_color_12: "颜色 1 → 2",
+    lbl_angle: "角度",
+    sec_dyn_temp: "温度动态变色",
+    lbl_thresholds: "阈值 (°C)",
+    tip_temp_warn: "升温阈值",
+    tip_temp_hot: "高温阈值",
+    lbl_temp_colors: "正常 / 温热 / 高温",
+    sec_effects: "描边、阴影与底板",
+    lbl_stroke: "描边",
+    lbl_shadow: "阴影",
+    lbl_pill: "底板",
+    lbl_radius: "圆角",
+    sec_position: "位置 (854×480)",
+    lbl_xy: "X / Y (从底部)",
+    center_x: "水平居中",
+    center_y: "垂直居中",
+    sec_bg: "屏幕背景",
+    bg_media: "文件",
+    bg_grad: "渐变",
+    bg_color: "纯色",
+    bg_browse: "本地选择",
+    bg_upload: "上传文件",
+    lbl_path: "路径",
+    lbl_fit: "缩放",
+    fit_cover: "填充 (cover)",
+    fit_contain: "适应 (contain)",
+    saved_media: "已保存的背景",
+    media_empty: "暂无文件 — 点击「本地选择」或「上传文件」。",
+    unit_mb: "MB",
+    lbl_color1: "颜色 1",
+    lbl_color2: "颜色 2",
+    lbl_dim: "整体暗化",
+    lbl_vig_top: "顶部暗角",
+    lbl_vig_bot: "底部暗角",
+    sec_device: "LT360 Vision 屏幕",
+    lbl_brightness: "亮度",
+    lbl_rotation: "旋转",
+    rot_90: "逆时针 90°（LT360 默认）",
+    rot_270: "顺时针 90°（翻转 180°）",
+    rot_0: "0°（不旋转）",
+    rot_180: "180°",
+    lbl_fps: "帧率 (GIF/视频)",
+    lbl_quality: "JPEG 画质",
+    type_clock: "时钟",
+    type_date: "日期",
+    type_cpu_temp: "CPU °C",
+    type_cpu_load: "CPU %",
+    type_cpu_clock: "CPU GHz",
+    type_cpu_power: "CPU W",
+    type_gpu_temp: "GPU °C",
+    type_gpu_load: "GPU %",
+    type_gpu_vram: "显存",
+    type_gpu_vram_pct: "显存 %",
+    type_gpu_power: "GPU W",
+    type_gpu_clock: "GPU MHz",
+    type_ram: "内存",
+    type_text: "文本",
+    type_sparkline: "折线图",
+    type_bar: "进度条",
+    type_gauge: "圆弧",
+    new_sparkline: "CPU 曲线",
+    new_bar: "GPU 进度条",
+    new_gauge: "CPU 圆弧",
+    new_text: "自定义文本",
+    p_hms: "时:分:秒",
+    p_hm: "时:分",
+    p_12h: "12小时",
+    p_dmy: "日.月.年",
+    p_dm: "日.月",
+    p_day_dm: "星期, 日.月",
+    p_num: "数字",
+  },
+  de: {
+    usb_status: "USB-Status",
+    export: "Export",
+    export_title: "Theme als JSON speichern",
+    import: "Import",
+    import_title: "Theme aus JSON laden",
+    pause: "Pause",
+    resume: "Start",
+    shutdown: "Beenden",
+    shutdown_title: "Hintergrunddienst stoppen",
+    admin_warn: "CPU-Temperatur nicht verfügbar (LibreHardwareMonitor / PawnIO benötigt Adminrechte). Über <b>install_autostart.bat</b> oder <b>run_admin.bat</b> starten.",
+    stage_hint: "Widgets ziehen — rastet an Mitte und Nachbarkanten ein (<b>Alt</b> deaktiviert Einrasten). Pfeile: 1 px, Shift: 10 px.",
+    shutdown_confirm: "LT360 Vision Hintergrunddienst beenden? (Der Bildschirm schaltet ab; Neustart über das Startmenü.)",
+    shutdown_stopped: "LT360 Vision Hintergrunddienst gestoppt. Über die Startmenü-Verknüpfung neu starten.",
+    saved: "Gespeichert",
+    saved_ok: "✓ Gespeichert",
+    exported_ok: "✓ Theme exportiert",
+    imported_ok: "✓ Theme geladen",
+    import_err: "JSON-Datei konnte nicht gelesen werden.",
+    tab_widgets: "Widgets",
+    tab_bg: "Hintergrund & Display",
+    layers_title: "Bildschirmebenen",
+    add_btn: "+ Neu",
+    grp_gfx: "Grafik",
+    grp_sensors: "GPU / CPU Sensoren",
+    grp_other: "Sonstiges",
+    add_sparkline: "📈 Mini-Graph (Sparkline)",
+    add_bar: "▬ Fortschrittsbalken (Bar)",
+    add_gauge: "◔ Bogenanzeige (Gauge)",
+    add_gpu_vram: "GPU VRAM (GB)",
+    add_gpu_vram_pct: "GPU VRAM (%)",
+    add_gpu_power: "GPU Leistung (W)",
+    add_gpu_clock: "GPU Takt (MHz)",
+    add_cpu_power: "CPU Leistung (W)",
+    add_text: "✎ Eigener Text",
+    move_up: "Ebene nach oben",
+    move_down: "Ebene nach unten",
+    duplicate: "Duplizieren",
+    delete: "Löschen",
+    copy_suffix: "Kopie",
+    lbl_name: "Name",
+    lbl_format: "Format",
+    lbl_metric: "Metrik",
+    m_cpu_temp: "CPU Temperatur (°C)",
+    m_cpu_load: "CPU Auslastung (%)",
+    m_gpu_temp: "GPU Temperatur (°C)",
+    m_gpu_load: "GPU Auslastung (%)",
+    m_gpu_vram_pct: "GPU VRAM (%)",
+    m_ram: "RAM (%)",
+    m_cpu_power: "CPU Leistung (W)",
+    m_gpu_power: "GPU Leistung (W)",
+    lbl_width: "Breite",
+    lbl_diameter: "Durchmesser",
+    lbl_height: "Höhe",
+    lbl_thickness: "Linienstärke",
+    lbl_fill_alpha: "Füllung unten",
+    lbl_track: "Spur / Hintergrund",
+    lbl_range: "Bereich",
+    lbl_show_val: "Wert mittig",
+    lbl_font: "Schriftart",
+    lbl_font_size: "Schriftgröße",
+    sec_color: "Farbe & Verlauf",
+    fill_solid: "Einfarbig",
+    fill_grad: "Verlauf",
+    lbl_color: "Farbe",
+    lbl_color_12: "Farbe 1 → 2",
+    lbl_angle: "Winkel",
+    sec_dyn_temp: "Dynamische Temperaturfarbe",
+    lbl_thresholds: "Schwellen (°C)",
+    tip_temp_warn: "Warm-Schwelle",
+    tip_temp_hot: "Heiß-Schwelle",
+    lbl_temp_colors: "Kühl / Warm / Heiß",
+    sec_effects: "Kontur, Schatten & Box",
+    lbl_stroke: "Kontur",
+    lbl_shadow: "Schatten",
+    lbl_pill: "Hintergrundbox",
+    lbl_radius: "Eckenradius",
+    sec_position: "Position (854×480)",
+    lbl_xy: "X / Y (unten)",
+    center_x: "Zentrieren X",
+    center_y: "Zentrieren Y",
+    sec_bg: "Hintergrund",
+    bg_media: "Datei",
+    bg_grad: "Verlauf",
+    bg_color: "Farbe",
+    bg_browse: "Auf PC wählen",
+    bg_upload: "Hochladen",
+    lbl_path: "Pfad",
+    lbl_fit: "Skalierung",
+    fit_cover: "Füllen (cover)",
+    fit_contain: "Einpassen (contain)",
+    saved_media: "Gespeicherte Hintergründe",
+    media_empty: "Noch leer — „Auf PC wählen“ oder „Hochladen“ klicken.",
+    unit_mb: "MB",
+    lbl_color1: "Farbe 1",
+    lbl_color2: "Farbe 2",
+    lbl_dim: "Abdunkelung",
+    lbl_vig_top: "Vignette oben",
+    lbl_vig_bot: "Vignette unten",
+    sec_device: "LT360 Vision Display",
+    lbl_brightness: "Helligkeit",
+    lbl_rotation: "Drehung",
+    rot_90: "90° gegen UZS (LT360 Standard)",
+    rot_270: "90° im UZS (180° gedreht)",
+    rot_0: "0° (keine Drehung)",
+    rot_180: "180°",
+    lbl_fps: "FPS (GIF/Video)",
+    lbl_quality: "JPEG-Qualität",
+    type_clock: "Uhr",
+    type_date: "Datum",
+    type_cpu_temp: "CPU °C",
+    type_cpu_load: "CPU %",
+    type_cpu_clock: "CPU GHz",
+    type_cpu_power: "CPU W",
+    type_gpu_temp: "GPU °C",
+    type_gpu_load: "GPU %",
+    type_gpu_vram: "VRAM",
+    type_gpu_vram_pct: "VRAM %",
+    type_gpu_power: "GPU W",
+    type_gpu_clock: "GPU MHz",
+    type_ram: "RAM",
+    type_text: "Text",
+    type_sparkline: "Graph",
+    type_bar: "Balken",
+    type_gauge: "Bogen",
+    new_sparkline: "CPU Graph",
+    new_bar: "GPU Balken",
+    new_gauge: "CPU Bogen",
+    new_text: "Eigener Text",
+    p_hms: "SS:MM:SS",
+    p_hm: "SS:MM",
+    p_12h: "12h",
+    p_dmy: "TT.MM.JJJJ",
+    p_dm: "TT.MM",
+    p_day_dm: "Tag, TT.MM",
+    p_num: "Zahl",
+  },
+  es: {
+    usb_status: "Estado USB",
+    export: "Exportar",
+    export_title: "Guardar tema en JSON",
+    import: "Importar",
+    import_title: "Cargar tema desde JSON",
+    pause: "Pausa",
+    resume: "Iniciar",
+    shutdown: "Apagar",
+    shutdown_title: "Detener servicio en segundo plano",
+    admin_warn: "Temperatura de CPU no disponible (LibreHardwareMonitor / PawnIO requiere permisos de administrador). Inicia con <b>install_autostart.bat</b> o <b>run_admin.bat</b>.",
+    stage_hint: "Arrastra los widgets — se ajustan al centro y bordes vecinos (<b>Alt</b> desactiva el ajuste). Flechas: 1 px, Shift: 10 px.",
+    shutdown_confirm: "¿Detener el servicio de fondo LT360 Vision? (La pantalla se apagará; reinicia desde el menú Inicio.)",
+    shutdown_stopped: "Servicio de fondo LT360 Vision detenido. Ábrelo de nuevo desde el acceso directo del menú Inicio.",
+    saved: "Guardado",
+    saved_ok: "✓ Guardado",
+    exported_ok: "✓ Tema exportado",
+    imported_ok: "✓ Tema cargado",
+    import_err: "No se pudo leer el archivo JSON del tema.",
+    tab_widgets: "Widgets",
+    tab_bg: "Fondo y pantalla",
+    layers_title: "Capas de pantalla",
+    add_btn: "+ Añadir",
+    grp_gfx: "Gráficos",
+    grp_sensors: "Sensores GPU / CPU",
+    grp_other: "Otros",
+    add_sparkline: "📈 Mini gráfico (Sparkline)",
+    add_bar: "▬ Barra fina (Bar)",
+    add_gauge: "◔ Indicador circular (Gauge)",
+    add_gpu_vram: "GPU VRAM (GB)",
+    add_gpu_vram_pct: "GPU VRAM (%)",
+    add_gpu_power: "GPU Potencia (W)",
+    add_gpu_clock: "GPU Frecuencia (MHz)",
+    add_cpu_power: "CPU Potencia (W)",
+    add_text: "✎ Texto personalizado",
+    move_up: "Subir capa",
+    move_down: "Bajar capa",
+    duplicate: "Duplicar",
+    delete: "Eliminar",
+    copy_suffix: "copia",
+    lbl_name: "Etiqueta",
+    lbl_format: "Formato",
+    lbl_metric: "Métrica",
+    m_cpu_temp: "CPU Temp (°C)",
+    m_cpu_load: "CPU Uso (%)",
+    m_gpu_temp: "GPU Temp (°C)",
+    m_gpu_load: "GPU Uso (%)",
+    m_gpu_vram_pct: "GPU VRAM (%)",
+    m_ram: "RAM (%)",
+    m_cpu_power: "CPU Potencia (W)",
+    m_gpu_power: "GPU Potencia (W)",
+    lbl_width: "Ancho",
+    lbl_diameter: "Diámetro",
+    lbl_height: "Alto",
+    lbl_thickness: "Grosor de línea",
+    lbl_fill_alpha: "Degradado inferior",
+    lbl_track: "Fondo / pista",
+    lbl_range: "Rango",
+    lbl_show_val: "Valor central",
+    lbl_font: "Fuente",
+    lbl_font_size: "Tamaño",
+    sec_color: "Color y degradado",
+    fill_solid: "Sólido",
+    fill_grad: "Degradado",
+    lbl_color: "Color",
+    lbl_color_12: "Color 1 → 2",
+    lbl_angle: "Ángulo",
+    sec_dyn_temp: "Color dinámico por temperatura",
+    lbl_thresholds: "Umbrales (°C)",
+    tip_temp_warn: "Umbral templado",
+    tip_temp_hot: "Umbral caliente",
+    lbl_temp_colors: "Frío / Medio / Alto",
+    sec_effects: "Borde, sombra y fondo",
+    lbl_stroke: "Borde",
+    lbl_shadow: "Sombra",
+    lbl_pill: "Fondo",
+    lbl_radius: "Radio",
+    sec_position: "Posición (854×480)",
+    lbl_xy: "X / Y (abajo)",
+    center_x: "Centrar X",
+    center_y: "Centrar Y",
+    sec_bg: "Fondo de pantalla",
+    bg_media: "Archivo",
+    bg_grad: "Degradado",
+    bg_color: "Color",
+    bg_browse: "Elegir en PC",
+    bg_upload: "Subir archivo",
+    lbl_path: "Ruta",
+    lbl_fit: "Ajuste",
+    fit_cover: "Rellenar (cover)",
+    fit_contain: "Encajar (contain)",
+    saved_media: "Fondos guardados",
+    media_empty: "Vacío — pulsa «Elegir en PC» o «Subir archivo».",
+    unit_mb: "MB",
+    lbl_color1: "Color 1",
+    lbl_color2: "Color 2",
+    lbl_dim: "Oscurecer",
+    lbl_vig_top: "Viñeta superior",
+    lbl_vig_bot: "Viñeta inferior",
+    sec_device: "Pantalla LT360 Vision",
+    lbl_brightness: "Brillo",
+    lbl_rotation: "Rotación",
+    rot_90: "90° antihorario (LT360 estándar)",
+    rot_270: "90° horario (invertido 180°)",
+    rot_0: "0° (sin rotación)",
+    rot_180: "180°",
+    lbl_fps: "FPS (GIF/video)",
+    lbl_quality: "Calidad JPEG",
+    type_clock: "Reloj",
+    type_date: "Fecha",
+    type_cpu_temp: "CPU °C",
+    type_cpu_load: "CPU %",
+    type_cpu_clock: "CPU GHz",
+    type_cpu_power: "CPU W",
+    type_gpu_temp: "GPU °C",
+    type_gpu_load: "GPU %",
+    type_gpu_vram: "VRAM",
+    type_gpu_vram_pct: "VRAM %",
+    type_gpu_power: "GPU W",
+    type_gpu_clock: "GPU MHz",
+    type_ram: "RAM",
+    type_text: "Texto",
+    type_sparkline: "Gráfico",
+    type_bar: "Barra",
+    type_gauge: "Anillo",
+    new_sparkline: "Gráfico CPU",
+    new_bar: "Barra GPU",
+    new_gauge: "Anillo CPU",
+    new_text: "Texto",
+    p_hms: "HH:MM:SS",
+    p_hm: "HH:MM",
+    p_12h: "12h",
+    p_dmy: "DD.MM.AAAA",
+    p_dm: "DD.MM",
+    p_day_dm: "Día, DD.MM",
+    p_num: "Número",
+  },
+};
+
+function detectLang() {
+  try {
+    const saved = localStorage.getItem("lt360_lang");
+    if (saved && I18N[saved]) return saved;
+  } catch (e) {}
+  const nav = (navigator.language || "en").toLowerCase();
+  if (nav.startsWith("ru")) return "ru";
+  if (nav.startsWith("zh")) return "zh";
+  if (nav.startsWith("de")) return "de";
+  if (nav.startsWith("es")) return "es";
+  return "en";
+}
+
+let currentLang = detectLang();
+const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+const typeLabel = (type) => t("type_" + type) || type;
+
+function applyLanguage(lang) {
+  currentLang = I18N[lang] ? lang : "en";
+  document.documentElement.lang = currentLang;
+  try { localStorage.setItem("lt360_lang", currentLang); } catch (e) {}
+  const sel = $("langSelect");
+  if (sel) sel.value = currentLang;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  if ($("btnPause")) $("btnPause").textContent = paused ? t("resume") : t("pause");
+  if (config) {
+    renderWidgetList();
+    renderInspector();
+    renderBgTab();
+    if (!$("tabBg").classList.contains("hidden")) loadMediaList();
+  }
+}
+
+const isGfx = (t) => t === "sparkline" || t === "bar" || t === "gauge";
+
+let config = null;
+let fonts = [];
+let boxes = {};
+let selectedId = null;
+let saveTimer = null;
+let saveInFlight = false;
+let pendingSavePersist = null;
+let paused = false;
+let dragging = null;
+const SNAP_DIST = 6;
+
+const $ = (id) => document.getElementById(id);
+const toUiY = (y) => 480 - Math.max(0, Math.min(480, Math.round(y)));
+const fromUiY = (uiY) => Math.max(0, Math.min(480, 480 - Math.round(uiY)));
+
+function getSelectedWidget() {
+  if (!config) return null;
+  return config.widgets.find(w => w.id === selectedId) || null;
+}
+
+function flashSaved(msg = t("saved")) {
+  const el = $("saveStatus");
+  el.textContent = msg;
+  clearTimeout(flashSaved._t);
+  flashSaved._t = setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 1600);
+}
+
+async function flushSave() {
+  if (saveInFlight || pendingSavePersist === null) return;
+  const persist = pendingSavePersist;
+  pendingSavePersist = null;
+  saveInFlight = true;
+  try {
+    const res = await fetch("/api/config?persist=" + (persist ? "1" : "0"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(config),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.boxes && !dragging) {
+        boxes = data.boxes;
+        renderOverlay();
+      }
+      if (persist) flashSaved(t("saved_ok"));
+    }
+  } catch (e) {
+  } finally {
+    saveInFlight = false;
+    if (pendingSavePersist !== null) flushSave();
+  }
+}
+
+function scheduleSave(immediate = false, persist = true) {
+  pendingSavePersist = (pendingSavePersist === true) || persist;
+  clearTimeout(saveTimer);
+  if (immediate) flushSave();
+  else saveTimer = setTimeout(flushSave, 30);
+}
+
+function widgetSwatch(w) {
+  if (w.fill_mode === "gradient") {
+    return `linear-gradient(${w.gradient_angle}deg, ${w.gradient_color1}, ${w.gradient_color2})`;
+  }
+  return w.color;
+}
+
+function renderWidgetList() {
+  const el = $("widgetList");
+  el.innerHTML = "";
+  for (const w of config.widgets) {
+    const row = document.createElement("div");
+    row.className = "w-item" + (w.id === selectedId ? " selected" : "");
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!w.enabled;
+    cb.addEventListener("click", (e) => e.stopPropagation());
+    cb.addEventListener("change", () => {
+      w.enabled = cb.checked;
+      scheduleSave(true, true);
+      renderOverlay();
+    });
+
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    sw.style.background = widgetSwatch(w);
+
+    const nm = document.createElement("span");
+    nm.className = "name";
+    nm.textContent = w.label || w.id;
+
+    const tg = document.createElement("span");
+    tg.className = "type-tag";
+    tg.textContent = typeLabel(w.type);
+
+    row.append(cb, sw, nm, tg);
+    row.addEventListener("click", () => {
+      selectedId = w.id;
+      renderWidgetList();
+      renderInspector();
+      renderOverlay();
+    });
+    el.appendChild(row);
+  }
+}
+
+function renderFormatPresets(w) {
+  const el = $("formatPresets");
+  el.innerHTML = "";
+  let list = [];
+  if (w.type === "clock") list = [[t("p_hms"), "%H:%M:%S"], [t("p_hm"), "%H:%M"], [t("p_12h"), "%I:%M %p"]];
+  else if (w.type === "date") list = [[t("p_dmy"), "%d.%m.%Y"], [t("p_dm"), "%d.%m"], [t("p_day_dm"), "%a %d.%m"]];
+  else if (w.type === "cpu_temp") list = [["CPU °C", "CPU {val}°C"], [t("p_num"), "{val}°"]];
+  else if (w.type === "gpu_temp") list = [["GPU °C", "GPU {val}°C"], [t("p_num"), "{val}°"]];
+  else if (w.type === "cpu_load") list = [["LOAD %", "LOAD {val}%"], ["CPU %", "CPU {val}%"]];
+  else if (w.type === "gpu_load") list = [["LOAD %", "LOAD {val}%"], ["GPU %", "GPU {val}%"]];
+  else if (w.type === "gpu_vram") list = [["VRAM GB", "{val} GB"], ["V: ГБ", "VRAM {val}"]];
+  else if (w.type === "gpu_power") list = [["W", "{val}W"], ["GPU W", "GPU {val}W"]];
+  else if (w.type === "cpu_power") list = [["W", "{val}W"], ["CPU W", "CPU {val}W"]];
+
+  for (const [label, fmt] of list) {
+    const b = document.createElement("button");
+    b.className = "small";
+    b.textContent = label;
+    b.onclick = () => {
+      w.format = fmt;
+      $("wFormat").value = fmt;
+      scheduleSave(true, true);
+    };
+    el.appendChild(b);
+  }
+}
+
+function updateGradPreview(w) {
+  const el = $("gradPreview");
+  if (!el) return;
+  el.style.background = `linear-gradient(${w.gradient_angle || 0}deg, ${w.gradient_color1}, ${w.gradient_color2})`;
+}
+
+function renderInspector() {
+  const w = getSelectedWidget();
+  if (!w) {
+    $("widgetInspector").classList.add("hidden");
+    return;
+  }
+  $("widgetInspector").classList.remove("hidden");
+  $("inspTitle").textContent = `${w.label} · ${typeLabel(w.type)}`;
+
+  const gfx = isGfx(w.type);
+  const isGauge = w.type === "gauge";
+  const isSpark = w.type === "sparkline";
+
+  $("textOnlyBox").classList.toggle("hidden", gfx);
+  $("gfxOnlyBox").classList.toggle("hidden", !gfx);
+  $("fontBox").classList.toggle("hidden", gfx && !isGauge);
+  $("strokeRow").classList.toggle("hidden", gfx);
+
+  if (gfx) {
+    $("wMetric").value = w.metric || "cpu_temp";
+    $("wWidthLabel").textContent = isGauge ? t("lbl_diameter") : t("lbl_width");
+    $("wWidth").value = w.width ?? (isGauge ? 110 : 180);
+    $("wWidthVal").textContent = $("wWidth").value;
+    $("wHeightRow").classList.toggle("hidden", isGauge);
+    $("wHeight").value = w.height ?? (isSpark ? 44 : 7);
+    $("wHeightVal").textContent = $("wHeight").value;
+    $("wThickRow").classList.toggle("hidden", w.type === "bar");
+    $("wThick").value = w.thickness ?? (isGauge ? 8 : 3);
+    $("wThickVal").textContent = $("wThick").value;
+    $("wFillAlphaRow").classList.toggle("hidden", !isSpark);
+    $("wFillAlpha").value = w.fill_alpha ?? 32;
+    $("wFillAlphaVal").textContent = `${$("wFillAlpha").value}%`;
+    $("wTrackColor").value = w.track_color || "#ffffff";
+    $("wTrackOp").value = w.track_opacity ?? 18;
+    $("wTrackOpVal").textContent = `${$("wTrackOp").value}%`;
+    $("wMinVal").value = w.min_val ?? 0;
+    $("wMaxVal").value = w.max_val ?? 100;
+    $("wShowValRow").classList.toggle("hidden", !isGauge);
+    $("wShowVal").checked = w.show_value !== false;
+  } else {
+    $("wFormat").value = w.format || "";
+    renderFormatPresets(w);
+  }
+
+  $("wLabel").value = w.label || "";
+  $("wFont").value = w.font || "segoeuib.ttf";
+  $("wFontSize").value = w.font_size;
+  $("wFontSizeVal").textContent = w.font_size;
+
+  const isGrad = w.fill_mode === "gradient";
+  $("fillSolid").classList.toggle("active", !isGrad);
+  $("fillGrad").classList.toggle("active", isGrad);
+  $("solidBox").classList.toggle("hidden", isGrad);
+  $("gradBox").classList.toggle("hidden", !isGrad);
+
+  $("wColor").value = w.color || "#ffffff";
+  $("wGrad1").value = w.gradient_color1 || "#00f5ff";
+  $("wGrad2").value = w.gradient_color2 || "#a855f7";
+  $("wGradAngle").value = w.gradient_angle || 0;
+  $("wGradAngleVal").textContent = `${w.gradient_angle || 0}°`;
+  updateGradPreview(w);
+
+  $("wDynTemp").checked = !!w.dynamic_temp;
+  $("dynTempBox").classList.toggle("hidden", !w.dynamic_temp);
+  $("wTempWarn").value = w.temp_warn ?? 68;
+  $("wTempHot").value = w.temp_hot ?? 82;
+  $("wColCool").value = w.color_cool || "#4ade80";
+  $("wColWarn").value = w.color_warn || "#fb923c";
+  $("wColHot").value = w.color_hot || "#ef4444";
+
+  $("wStrokeW").value = w.stroke_width || 0;
+  $("wStrokeWVal").textContent = w.stroke_width || 0;
+  $("wStrokeColor").value = w.stroke_color || "#000000";
+
+  $("wShadow").checked = !!w.shadow;
+  $("wShadowOff").value = w.shadow_offset || 3;
+  $("wShadowOffVal").textContent = w.shadow_offset || 3;
+
+  $("wPill").checked = !!w.pill_enabled;
+  $("wPillColor").value = w.pill_color || "#090d16";
+  $("wPillOpacity").value = w.pill_opacity ?? 60;
+  $("wPillOpacityVal").textContent = `${w.pill_opacity ?? 60}%`;
+  $("wPillRadius").value = w.pill_radius ?? 14;
+  $("wPillRadiusVal").textContent = w.pill_radius ?? 14;
+
+  $("wX").value = w.x;
+  $("wY").value = toUiY(w.y);
+}
+
+function renderBgTab() {
+  const bg = config.background;
+  const dev = config.device;
+  $("bgModeMedia").classList.toggle("active", bg.mode === "media");
+  $("bgModeGrad").classList.toggle("active", bg.mode === "gradient");
+  $("bgModeColor").classList.toggle("active", bg.mode === "color");
+
+  $("bgMediaBox").classList.toggle("hidden", bg.mode !== "media");
+  $("bgColorBox").classList.toggle("hidden", bg.mode === "media");
+  $("bgGradOnly").classList.toggle("hidden", bg.mode !== "gradient");
+
+  $("bgPath").value = bg.path || "";
+  $("bgFit").value = bg.fit || "cover";
+  $("bgColor1").value = bg.color1 || "#0b1020";
+  $("bgColor2").value = bg.color2 || "#1d2b53";
+  $("bgGradAngle").value = bg.gradient_angle ?? 135;
+  $("bgGradAngleVal").textContent = `${bg.gradient_angle ?? 135}°`;
+  $("bgDim").value = bg.dim ?? 20;
+  $("bgDimVal").textContent = `${bg.dim ?? 20}%`;
+  $("bgVigTop").value = bg.vignette_top ?? 0;
+  $("bgVigTopVal").textContent = `${bg.vignette_top ?? 0}%`;
+  $("bgVigBot").value = bg.vignette_bottom ?? 0;
+  $("bgVigBotVal").textContent = `${bg.vignette_bottom ?? 0}%`;
+
+  $("dBright").value = dev.brightness ?? 100;
+  $("dBrightVal").textContent = `${dev.brightness ?? 100}%`;
+  $("dRotate").value = String(dev.rotation ?? 90);
+  $("dFps").value = dev.fps ?? 20;
+  $("dFpsVal").textContent = dev.fps ?? 20;
+  $("dQuality").value = dev.jpeg_quality ?? 82;
+  $("dQualityVal").textContent = dev.jpeg_quality ?? 82;
+}
+
+function clearGuides() {
+  const svg = $("guidesSvg");
+  if (svg) svg.innerHTML = "";
+}
+
+function drawGuides(lines) {
+  const svg = $("guidesSvg");
+  if (!svg) return;
+  let html = "";
+  for (const l of lines) {
+    html += `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="${l.color}" stroke-width="${l.width || 1.25}" stroke-dasharray="5 4" opacity="0.95" />`;
+  }
+  svg.innerHTML = html;
+}
+
+function renderOverlay() {
+  const layer = $("overlayLayer");
+  layer.innerHTML = "";
+  if (!config) return;
+
+  for (const w of config.widgets) {
+    if (!w.enabled) continue;
+    const b = boxes[w.id] || [w.x - 45, w.y - 20, w.x + 45, w.y + 20];
+    const x1 = Math.max(0, b[0]), y1 = Math.max(0, b[1]);
+    const bw = Math.max(16, b[2] - b[0]);
+    const bh = Math.max(16, b[3] - b[1]);
+
+    const el = document.createElement("div");
+    el.className = "widget-handle" + (w.id === selectedId ? " selected" : "");
+    el.style.left = `${(x1 / 854) * 100}%`;
+    el.style.top = `${(y1 / 480) * 100}%`;
+    el.style.width = `${(bw / 854) * 100}%`;
+    el.style.height = `${(bh / 480) * 100}%`;
+
+    const tag = document.createElement("div");
+    tag.className = "tag";
+    tag.textContent = w.label || w.id;
+    el.appendChild(tag);
+
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      selectedId = w.id;
+      const rect = $("stage").getBoundingClientRect();
+      const neighbors = [];
+      for (const other of config.widgets) {
+        if (!other.enabled || other.id === w.id) continue;
+        const ob = boxes[other.id] || [other.x - 45, other.y - 20, other.x + 45, other.y + 20];
+        neighbors.push({
+          id: other.id, x1: ob[0], y1: ob[1], x2: ob[2], y2: ob[3],
+          cx: (ob[0] + ob[2]) / 2, cy: (ob[1] + ob[3]) / 2,
+        });
+      }
+      dragging = {
+        id: w.id, el, hw: bw / 2, hh: bh / 2, neighbors,
+        startX: e.clientX, startY: e.clientY,
+        origX: w.x, origY: w.y,
+        scaleX: 854 / rect.width, scaleY: 480 / rect.height,
+      };
+      for (const child of layer.children) child.classList.remove("selected");
+      el.classList.add("selected");
+      renderWidgetList();
+      renderInspector();
+      window.addEventListener("pointermove", onDragMove);
+      window.addEventListener("pointerup", onDragEnd, { once: true });
+    });
+
+    layer.appendChild(el);
+  }
+}
+
+function onDragMove(e) {
+  if (!dragging) return;
+  const w = config.widgets.find(x => x.id === dragging.id);
+  if (!w) return;
+  const dx = Math.round((e.clientX - dragging.startX) * dragging.scaleX);
+  const dy = Math.round((e.clientY - dragging.startY) * dragging.scaleY);
+  let nx = Math.max(0, Math.min(854, dragging.origX + dx));
+  let ny = Math.max(0, Math.min(480, dragging.origY + dy));
+
+  const guides = [];
+  if (!e.altKey) {
+    const hw = dragging.hw, hh = dragging.hh;
+    let bestX = null;
+    const tryX = (candVal, guide) => {
+      const dist = Math.abs(nx - candVal);
+      if (dist <= SNAP_DIST && (!bestX || dist < bestX.dist)) {
+        bestX = { dist, value: Math.round(candVal), guide };
+      }
+    };
+    tryX(427, { x1: 427, y1: 0, x2: 427, y2: 480, color: "#00d9ff", width: 1.5 });
+    for (const nb of dragging.neighbors) {
+      tryX(nb.cx, { x1: nb.cx, y1: Math.min(ny - hh, nb.y1) - 10, x2: nb.cx, y2: Math.max(ny + hh, nb.y2) + 10, color: "#f472b6", width: 1.5 });
+      tryX(nb.x1 + hw, { x1: nb.x1, y1: Math.min(ny - hh, nb.y1) - 8, x2: nb.x1, y2: Math.max(ny + hh, nb.y2) + 8, color: "#a855f7", width: 1.25 });
+      tryX(nb.x2 - hw, { x1: nb.x2, y1: Math.min(ny - hh, nb.y1) - 8, x2: nb.x2, y2: Math.max(ny + hh, nb.y2) + 8, color: "#a855f7", width: 1.25 });
+    }
+    if (bestX) { nx = Math.max(0, Math.min(854, bestX.value)); guides.push(bestX.guide); }
+
+    let bestY = null;
+    const tryY = (candVal, guide) => {
+      const dist = Math.abs(ny - candVal);
+      if (dist <= SNAP_DIST && (!bestY || dist < bestY.dist)) {
+        bestY = { dist, value: Math.round(candVal), guide };
+      }
+    };
+    tryY(240, { x1: 0, y1: 240, x2: 854, y2: 240, color: "#00d9ff", width: 1.5 });
+    for (const nb of dragging.neighbors) {
+      tryY(nb.cy, { x1: Math.min(nx - hw, nb.x1) - 10, y1: nb.cy, x2: Math.max(nx + hw, nb.x2) + 10, y2: nb.cy, color: "#f472b6", width: 1.5 });
+      tryY(nb.y1 + hh, { x1: Math.min(nx - hw, nb.x1) - 8, y1: nb.y1, x2: Math.max(nx + hw, nb.x2) + 8, y2: nb.y1, color: "#a855f7", width: 1.25 });
+      tryY(nb.y2 - hh, { x1: Math.min(nx - hw, nb.x1) - 8, y1: nb.y2, x2: Math.max(nx + hw, nb.x2) + 8, y2: nb.y2, color: "#a855f7", width: 1.25 });
+    }
+    if (bestY) { ny = Math.max(0, Math.min(480, bestY.value)); guides.push(bestY.guide); }
+  }
+
+  w.x = nx; w.y = ny;
+  if (dragging.el) {
+    dragging.el.style.left = `${((nx - dragging.hw) / 854) * 100}%`;
+    dragging.el.style.top = `${((ny - dragging.hh) / 480) * 100}%`;
+  }
+  drawGuides(guides);
+  $("wX").value = w.x;
+  $("wY").value = toUiY(w.y);
+  scheduleSave(false, false);
+}
+
+function onDragEnd() {
+  window.removeEventListener("pointermove", onDragMove);
+  clearGuides();
+  dragging = null;
+  scheduleSave(true, true);
+}
+
+function makeNewWidget(type) {
+  const id = `${type}_${Date.now()}`;
+  const base = {
+    id, type, label: typeLabel(type), enabled: true, format: "{val}",
+    x: 427, y: 280, font: "consolab.ttf", font_size: 28,
+    fill_mode: "gradient", color: "#ffffff",
+    gradient_color1: "#4ade80", gradient_color2: "#facc15", gradient_angle: 0,
+    stroke_width: 0, stroke_color: "#000000",
+    shadow: true, shadow_color: "#000000", shadow_offset: 2,
+    pill_enabled: false, pill_color: "#090d16", pill_opacity: 55, pill_radius: 14,
+    pill_pad_x: 16, pill_pad_y: 8,
+    metric: "cpu_temp", width: 180, height: 44, thickness: 3,
+    fill_alpha: 32, track_color: "#ffffff", track_opacity: 18,
+    min_val: 0, max_val: 100, show_value: true,
+    dynamic_temp: false, temp_warn: 68, temp_hot: 82,
+    color_cool: "#4ade80", color_warn: "#fb923c", color_hot: "#ef4444",
+  };
+  if (type === "sparkline") {
+    Object.assign(base, { label: t("new_sparkline"), metric: "cpu_temp", x: 135, y: 310, width: 170, height: 44, thickness: 3, gradient_color1: "#fb923c", gradient_color2: "#ef4444" });
+  } else if (type === "bar") {
+    Object.assign(base, { label: t("new_bar"), metric: "gpu_load", x: 726, y: 470, width: 160, height: 6, fill_alpha: 0, track_opacity: 22 });
+  } else if (type === "gauge") {
+    Object.assign(base, { label: t("new_gauge"), metric: "cpu_load", x: 427, y: 330, width: 96, height: 96, thickness: 7, font_size: 22, show_value: true });
+  } else if (type === "gpu_vram") {
+    Object.assign(base, { label: "GPU VRAM", format: "{val} GB", x: 726, y: 360 });
+  } else if (type === "gpu_vram_pct") {
+    Object.assign(base, { label: "VRAM %", format: "VRAM {val}%", x: 726, y: 360 });
+  } else if (type === "gpu_power") {
+    Object.assign(base, { label: "GPU Power", format: "{val}W", x: 726, y: 325 });
+  } else if (type === "gpu_clock") {
+    Object.assign(base, { label: "GPU Clock", format: "{val} MHz", x: 726, y: 325 });
+  } else if (type === "cpu_power") {
+    Object.assign(base, { label: "CPU Power", format: "{val}W", x: 135, y: 325 });
+  } else if (type === "text") {
+    Object.assign(base, { label: t("new_text"), format: "HELLO", font: "segoeuib.ttf", font_size: 38, x: 427, y: 70 });
+  }
+  return base;
+}
+
+async function loadMediaList() {
+  const res = await fetch("/api/media-list");
+  if (!res.ok) return;
+  const data = await res.json();
+  const el = $("mediaList");
+  el.innerHTML = "";
+  if (!data.items || data.items.length === 0) {
+    el.innerHTML = `<div style="color:#64748b;font-size:11px;">${t("media_empty")}</div>`;
+    return;
+  }
+  for (const item of data.items) {
+    const row = document.createElement("div");
+    row.className = "media-item" + (config.background.path === item.path ? " active" : "");
+    row.innerHTML = `<span>${item.name}</span><span style="color:#64748b;flex-shrink:0;">${item.size_mb} ${t("unit_mb")}</span>`;
+    row.onclick = () => {
+      config.background.mode = "media";
+      config.background.path = item.path;
+      renderBgTab(); scheduleSave(true, true); loadMediaList();
+    };
+    el.appendChild(row);
+  }
+}
+
+function bindControls() {
+  // Tabs
+  $("tabBtnWidgets").onclick = () => {
+    $("tabBtnWidgets").classList.add("active"); $("tabBtnBg").classList.remove("active");
+    $("tabWidgets").classList.remove("hidden"); $("tabBg").classList.add("hidden");
+  };
+  $("tabBtnBg").onclick = () => {
+    $("tabBtnBg").classList.add("active"); $("tabBtnWidgets").classList.remove("active");
+    $("tabBg").classList.remove("hidden"); $("tabWidgets").classList.add("hidden");
+    loadMediaList();
+  };
+
+  // Add widget menu
+  $("btnAddMenu").onclick = (e) => {
+    e.stopPropagation();
+    $("addMenu").classList.toggle("hidden");
+  };
+  document.addEventListener("click", () => $("addMenu").classList.add("hidden"));
+  $("addMenu").querySelectorAll("button[data-add]").forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const nw = makeNewWidget(btn.dataset.add);
+      config.widgets.push(nw);
+      selectedId = nw.id;
+      $("addMenu").classList.add("hidden");
+      renderWidgetList(); renderInspector(); scheduleSave(true, true);
+    };
+  });
+
+  // Gradient presets
+  const gp = $("gradPresets");
+  for (const [c1, c2] of GRAD_PRESETS) {
+    const b = document.createElement("button");
+    b.className = "preset-chip";
+    b.style.background = `linear-gradient(90deg, ${c1}, ${c2})`;
+    b.title = `${c1} → ${c2}`;
+    b.onclick = () => {
+      const w = getSelectedWidget();
+      if (!w) return;
+      w.fill_mode = "gradient"; w.gradient_color1 = c1; w.gradient_color2 = c2;
+      renderInspector(); renderWidgetList(); scheduleSave(true, true);
+    };
+    gp.appendChild(b);
+  }
+
+  // Layer actions
+  $("btnMoveUp").onclick = () => {
+    const i = config.widgets.findIndex(w => w.id === selectedId);
+    if (i < 0 || i >= config.widgets.length - 1) return;
+    [config.widgets[i], config.widgets[i + 1]] = [config.widgets[i + 1], config.widgets[i]];
+    renderWidgetList(); scheduleSave(true, true);
+  };
+  $("btnMoveDown").onclick = () => {
+    const i = config.widgets.findIndex(w => w.id === selectedId);
+    if (i <= 0) return;
+    [config.widgets[i], config.widgets[i - 1]] = [config.widgets[i - 1], config.widgets[i]];
+    renderWidgetList(); scheduleSave(true, true);
+  };
+  $("btnDupWidget").onclick = () => {
+    const w = getSelectedWidget();
+    if (!w) return;
+    const copy = JSON.parse(JSON.stringify(w));
+    copy.id = `${w.type}_${Date.now()}`;
+    copy.label = `${w.label} (${t("copy_suffix")})`;
+    copy.x = Math.min(830, w.x + 18);
+    copy.y = Math.min(460, w.y + 18);
+    config.widgets.push(copy);
+    selectedId = copy.id;
+    renderWidgetList(); renderInspector(); scheduleSave(true, true);
+  };
+  $("btnDeleteWidget").onclick = () => {
+    if (config.widgets.length <= 1) return;
+    config.widgets = config.widgets.filter(x => x.id !== selectedId);
+    selectedId = config.widgets[0]?.id || null;
+    renderWidgetList(); renderInspector(); scheduleSave(true, true);
+  };
+
+  // Widget inspector updater
+  const upd = (fn, immediate = false) => {
+    const w = getSelectedWidget();
+    if (!w) return;
+    fn(w);
+    renderWidgetList();
+    scheduleSave(immediate, true);
+  };
+
+  $("wLabel").oninput = () => upd(w => w.label = $("wLabel").value);
+  $("wFormat").oninput = () => upd(w => w.format = $("wFormat").value);
+  $("wMetric").onchange = () => upd(w => w.metric = $("wMetric").value, true);
+  $("wWidth").oninput = () => upd(w => { w.width = +$("wWidth").value; $("wWidthVal").textContent = w.width; });
+  $("wHeight").oninput = () => upd(w => { w.height = +$("wHeight").value; $("wHeightVal").textContent = w.height; });
+  $("wThick").oninput = () => upd(w => { w.thickness = +$("wThick").value; $("wThickVal").textContent = w.thickness; });
+  $("wFillAlpha").oninput = () => upd(w => { w.fill_alpha = +$("wFillAlpha").value; $("wFillAlphaVal").textContent = `${w.fill_alpha}%`; });
+  $("wTrackColor").oninput = () => upd(w => w.track_color = $("wTrackColor").value);
+  $("wTrackOp").oninput = () => upd(w => { w.track_opacity = +$("wTrackOp").value; $("wTrackOpVal").textContent = `${w.track_opacity}%`; });
+  $("wMinVal").oninput = () => upd(w => w.min_val = +$("wMinVal").value);
+  $("wMaxVal").oninput = () => upd(w => w.max_val = +$("wMaxVal").value);
+  $("wShowVal").onchange = () => upd(w => w.show_value = $("wShowVal").checked, true);
+
+  $("wFont").onchange = () => upd(w => w.font = $("wFont").value, true);
+  $("wFontSize").oninput = () => upd(w => { w.font_size = +$("wFontSize").value; $("wFontSizeVal").textContent = w.font_size; });
+  $("fillSolid").onclick = () => upd(w => { w.fill_mode = "solid"; renderInspector(); }, true);
+  $("fillGrad").onclick = () => upd(w => { w.fill_mode = "gradient"; renderInspector(); }, true);
+  $("wColor").oninput = () => upd(w => w.color = $("wColor").value);
+  $("wGrad1").oninput = () => upd(w => { w.gradient_color1 = $("wGrad1").value; updateGradPreview(w); });
+  $("wGrad2").oninput = () => upd(w => { w.gradient_color2 = $("wGrad2").value; updateGradPreview(w); });
+  $("wGradAngle").oninput = () => upd(w => {
+    w.gradient_angle = +$("wGradAngle").value;
+    $("wGradAngleVal").textContent = `${w.gradient_angle}°`;
+    updateGradPreview(w);
+  });
+
+  $("wDynTemp").onchange = () => upd(w => { w.dynamic_temp = $("wDynTemp").checked; renderInspector(); }, true);
+  $("wTempWarn").oninput = () => upd(w => w.temp_warn = +$("wTempWarn").value);
+  $("wTempHot").oninput = () => upd(w => w.temp_hot = +$("wTempHot").value);
+  $("wColCool").oninput = () => upd(w => w.color_cool = $("wColCool").value);
+  $("wColWarn").oninput = () => upd(w => w.color_warn = $("wColWarn").value);
+  $("wColHot").oninput = () => upd(w => w.color_hot = $("wColHot").value);
+
+  $("wStrokeW").oninput = () => upd(w => { w.stroke_width = +$("wStrokeW").value; $("wStrokeWVal").textContent = w.stroke_width; });
+  $("wStrokeColor").oninput = () => upd(w => w.stroke_color = $("wStrokeColor").value);
+  $("wShadow").onchange = () => upd(w => w.shadow = $("wShadow").checked, true);
+  $("wShadowOff").oninput = () => upd(w => { w.shadow_offset = +$("wShadowOff").value; $("wShadowOffVal").textContent = w.shadow_offset; });
+  $("wPill").onchange = () => upd(w => w.pill_enabled = $("wPill").checked, true);
+  $("wPillColor").oninput = () => upd(w => w.pill_color = $("wPillColor").value);
+  $("wPillOpacity").oninput = () => upd(w => { w.pill_opacity = +$("wPillOpacity").value; $("wPillOpacityVal").textContent = `${w.pill_opacity}%`; });
+  $("wPillRadius").oninput = () => upd(w => { w.pill_radius = +$("wPillRadius").value; $("wPillRadiusVal").textContent = w.pill_radius; });
+  $("wX").oninput = () => upd(w => w.x = Math.max(0, Math.min(854, +$("wX").value)));
+  $("wY").oninput = () => upd(w => w.y = fromUiY(+$("wY").value));
+  $("btnCenterX").onclick = () => upd(w => { w.x = 427; $("wX").value = 427; }, true);
+  $("btnCenterY").onclick = () => upd(w => { w.y = 240; $("wY").value = toUiY(240); }, true);
+
+  // Background & screen controls
+  $("bgModeMedia").onclick = () => { config.background.mode = "media"; renderBgTab(); scheduleSave(true, true); loadMediaList(); };
+  $("bgModeGrad").onclick = () => { config.background.mode = "gradient"; renderBgTab(); scheduleSave(true, true); };
+  $("bgModeColor").onclick = () => { config.background.mode = "color"; renderBgTab(); scheduleSave(true, true); };
+  $("bgPath").onchange = () => { config.background.path = $("bgPath").value.trim(); scheduleSave(true, true); };
+  $("bgFit").onchange = () => { config.background.fit = $("bgFit").value; scheduleSave(true, true); };
+  $("bgColor1").oninput = () => { config.background.color1 = $("bgColor1").value; scheduleSave(false, true); };
+  $("bgColor2").oninput = () => { config.background.color2 = $("bgColor2").value; scheduleSave(false, true); };
+  $("bgGradAngle").oninput = () => {
+    config.background.gradient_angle = +$("bgGradAngle").value;
+    $("bgGradAngleVal").textContent = `${config.background.gradient_angle}°`;
+    scheduleSave(false, true);
+  };
+  $("bgDim").oninput = () => {
+    config.background.dim = +$("bgDim").value;
+    $("bgDimVal").textContent = `${config.background.dim}%`;
+    scheduleSave(false, true);
+  };
+  $("bgVigTop").oninput = () => {
+    config.background.vignette_top = +$("bgVigTop").value;
+    $("bgVigTopVal").textContent = `${config.background.vignette_top}%`;
+    scheduleSave(false, true);
+  };
+  $("bgVigBot").oninput = () => {
+    config.background.vignette_bottom = +$("bgVigBot").value;
+    $("bgVigBotVal").textContent = `${config.background.vignette_bottom}%`;
+    scheduleSave(false, true);
+  };
+
+  $("dBright").oninput = () => {
+    config.device.brightness = +$("dBright").value;
+    $("dBrightVal").textContent = `${config.device.brightness}%`;
+    scheduleSave(false, true);
+  };
+  $("dRotate").onchange = () => { config.device.rotation = +$("dRotate").value; scheduleSave(true, true); };
+  $("dFps").oninput = () => {
+    config.device.fps = +$("dFps").value;
+    $("dFpsVal").textContent = config.device.fps;
+    scheduleSave(false, true);
+  };
+  $("dQuality").oninput = () => {
+    config.device.jpeg_quality = +$("dQuality").value;
+    $("dQualityVal").textContent = config.device.jpeg_quality;
+    scheduleSave(false, true);
+  };
+
+  $("btnBrowseMedia").onclick = async () => {
+    const res = await fetch("/api/browse-media", { method: "POST" });
+    if (res.ok) {
+      const data = await res.json();
+      if (!data.cancelled && data.config) { config = data.config; renderBgTab(); }
+    }
+  };
+  $("btnUploadTrigger").onclick = () => $("uploadInput").click();
+  $("uploadInput").onchange = async () => {
+    const file = $("uploadInput").files[0];
+    if (!file) return;
+    const fd = new FormData(); fd.append("file", file);
+    const res = await fetch("/api/upload-media?filename=" + encodeURIComponent(file.name), { method: "POST", body: fd });
+    if (res.ok) {
+      const data = await res.json();
+      config = data.config; renderBgTab(); loadMediaList();
+    }
+    $("uploadInput").value = "";
+  };
+
+  // Theme Export / Import
+  $("btnExport").onclick = () => {
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lt360-theme.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    flashSaved(t("exported_ok"));
+  };
+  $("btnImport").onclick = () => $("importInput").click();
+  $("importInput").onchange = async () => {
+    const file = $("importInput").files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const res = await fetch("/api/config?persist=1", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        config = data.config;
+        selectedId = config.widgets[0]?.id || null;
+        renderWidgetList(); renderInspector(); renderBgTab();
+        if (data.boxes) { boxes = data.boxes; renderOverlay(); }
+        flashSaved(t("imported_ok"));
+      }
+    } catch (e) {
+      alert(t("import_err"));
+    }
+    $("importInput").value = "";
+  };
+
+  // Header actions
+  $("btnReconnect").onclick = async () => {
+    await fetch("/api/device/reconnect", { method: "POST" });
+    pollStatus();
+  };
+  $("btnPause").onclick = async () => {
+    const res = await fetch("/api/device/pause", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paused: !paused }),
+    });
+    if (res.ok) {
+      const d = await res.json();
+      paused = d.paused;
+      $("btnPause").textContent = paused ? t("resume") : t("pause");
+      $("btnPause").classList.toggle("active", paused);
+    }
+  };
+  $("btnShutdown").onclick = async () => {
+    if (!confirm(t("shutdown_confirm"))) return;
+    try { await fetch("/api/device/shutdown", { method: "POST" }); } catch (e) {}
+    $("previewImg").src = "";
+    $("usbDot").classList.remove("on");
+    const warn = $("adminWarn");
+    warn.style.display = "block";
+    warn.textContent = t("shutdown_stopped");
+  };
+
+  // Arrow keys
+  window.addEventListener("keydown", (e) => {
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+    const w = getSelectedWidget();
+    if (!w) return;
+    const step = e.shiftKey ? 10 : 1;
+    let moved = true;
+    if (e.key === "ArrowLeft") w.x = Math.max(0, w.x - step);
+    else if (e.key === "ArrowRight") w.x = Math.min(854, w.x + step);
+    else if (e.key === "ArrowUp") w.y = Math.max(0, w.y - step);
+    else if (e.key === "ArrowDown") w.y = Math.min(480, w.y + step);
+    else moved = false;
+    if (moved) {
+      e.preventDefault();
+      $("wX").value = w.x; $("wY").value = toUiY(w.y);
+      scheduleSave(false, true);
+    }
+  });
+}
+
+function connectPreview() {
+  if (document.hidden) return;
+  $("previewImg").src = "/api/preview.mjpeg?t=" + Date.now();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) $("previewImg").src = "";
+  else { connectPreview(); pollStatus(); }
+});
+
+async function pollStatus() {
+  if (document.hidden) return;
+  try {
+    const res = await fetch("/api/sensors");
+    if (!res.ok) return;
+    const st = await res.json();
+    $("usbDot").classList.toggle("on", !!st.connected);
+    paused = !!st.paused;
+    $("btnPause").textContent = paused ? t("resume") : t("pause");
+    $("btnPause").classList.toggle("active", paused);
+
+    const s = st.sensors || {};
+    const ct = s.cpu_temp != null ? `${Math.round(s.cpu_temp)}°` : "--";
+    const cl = `${Math.round(s.cpu_load || 0)}%`;
+    const clk = s.cpu_clock_ghz != null ? ` · ${s.cpu_clock_ghz.toFixed(2)} GHz` : "";
+    $("mCpu").textContent = `${ct} ${cl}${clk}`;
+
+    const gt = s.gpu_temp != null ? `${Math.round(s.gpu_temp)}°` : "--";
+    const gl = s.gpu_load != null ? `${Math.round(s.gpu_load)}%` : "--";
+    $("mGpu").textContent = `${gt} ${gl}`;
+    $("mVram").textContent = s.gpu_mem_used_gb != null ? `${s.gpu_mem_used_gb.toFixed(1)} GB` : "--";
+    $("mRam").textContent = `${Math.round(s.ram_pct || 0)}%`;
+    $("mFps").textContent = (st.actual_fps || 0).toFixed(1);
+
+    $("adminWarn").style.display = (s.cpu_temp == null && !s.is_admin) ? "block" : "none";
+
+    if (st.boxes && !dragging) {
+      boxes = st.boxes;
+      renderOverlay();
+    }
+  } catch (e) {}
+}
+
+async function init() {
+  const [cfgRes, fontRes] = await Promise.all([fetch("/api/config"), fetch("/api/fonts")]);
+  config = await cfgRes.json();
+  fonts = (await fontRes.json()).fonts || [];
+
+  const sel = $("wFont");
+  for (const f of fonts) {
+    const opt = document.createElement("option");
+    opt.value = f.id; opt.textContent = f.name;
+    sel.appendChild(opt);
+  }
+
+  $("langSelect").onchange = () => applyLanguage($("langSelect").value);
+  selectedId = config.widgets[0]?.id || null;
+  bindControls();
+  applyLanguage(currentLang);
+  connectPreview();
+  pollStatus();
+  setInterval(pollStatus, 900);
+}
+
+init();
+</script>
+</body>
+</html>
