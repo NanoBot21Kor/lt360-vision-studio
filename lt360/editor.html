@@ -6,20 +6,81 @@
 <title>LT360 Vision Studio</title>
 <style>
   :root {
-    --bg: #090c12;
-    --panel: #101520;
-    --panel-2: #161d2b;
-    --panel-3: #1c2537;
-    --border: #253046;
+    --bg: #0e1216;
+    --header-bg: #14191f;
+    --panel: #14191f;
+    --panel-2: #1a2129;
+    --panel-3: #222b35;
+    --input-bg: #10151b;
+    --tabs-bg: #11161c;
+    --menu-bg: #182028;
+    --menu-border: #2c3846;
+    --border: #252f3a;
+    --border-hover: #354454;
     --border-soft: rgba(255,255,255,0.06);
-    --text: #eaf1fb;
-    --muted: #8496b2;
-    --accent: #00d9ff;
-    --accent-2: #a855f7;
-    --ok: #34d399;
-    --warn: #fbbf24;
-    --danger: #f87171;
+    --text: #e8eef2;
+    --muted: #8696a4;
+    --scroll-thumb: #2b3744;
+    --accent: #00b8a9;
+    --accent-hover: #00cdb9;
+    --accent-fg: #041917;
+    --accent-soft: rgba(0,184,169,0.12);
+    --accent-border: rgba(0,184,169,0.45);
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --chip-bg: rgba(255,255,255,0.04);
+    --item-bg: rgba(255,255,255,0.025);
+    --item-hover: rgba(255,255,255,0.055);
+    --tag-bg: rgba(255,255,255,0.06);
+    --stage-bg: radial-gradient(circle at 50% 35%, rgba(0,184,169,0.06) 0%, transparent 55%), #0c1014;
+    --stage-shell-bg: #161c23;
+    --stage-shell-border: #26313d;
+    --stage-shell-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    --warn-bg: rgba(245,158,11,0.12);
+    --warn-border: rgba(245,158,11,0.4);
+    --warn-text: #fde68a;
+    --card-shadow: none;
+    --menu-shadow: 0 18px 40px rgba(0,0,0,0.55);
     --radius: 10px;
+  }
+  :root[data-theme="light"] {
+    --bg: #eaedef;
+    --header-bg: #f4f6f8;
+    --panel: #f4f6f8;
+    --panel-2: #ffffff;
+    --panel-3: #edf1f4;
+    --input-bg: #f7f9fa;
+    --tabs-bg: #eef1f4;
+    --menu-bg: #ffffff;
+    --menu-border: #cfd7de;
+    --border: #dce2e7;
+    --border-hover: #b8c4ce;
+    --border-soft: rgba(15,23,42,0.07);
+    --text: #1d252c;
+    --muted: #6c7a86;
+    --scroll-thumb: #c5cfd8;
+    --accent: #00998c;
+    --accent-hover: #008277;
+    --accent-fg: #ffffff;
+    --accent-soft: rgba(0,153,140,0.10);
+    --accent-border: rgba(0,153,140,0.45);
+    --ok: #00998c;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --chip-bg: #ffffff;
+    --item-bg: #f7f9fa;
+    --item-hover: #edf2f5;
+    --tag-bg: #e7ecef;
+    --stage-bg: #e7ebee;
+    --stage-shell-bg: #ffffff;
+    --stage-shell-border: #d5dde3;
+    --stage-shell-shadow: 0 14px 36px rgba(15,23,42,0.10);
+    --warn-bg: #fef3c7;
+    --warn-border: #f59e0b;
+    --warn-text: #92400e;
+    --card-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    --menu-shadow: 0 14px 32px rgba(15,23,42,0.14);
   }
   * { box-sizing: border-box; }
   html, body {
@@ -27,6 +88,7 @@
     background: var(--bg); color: var(--text);
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     font-size: 13px;
+    transition: background .18s, color .18s;
   }
   .app {
     display: grid;
@@ -41,32 +103,29 @@
     grid-column: 1 / -1;
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 18px;
-    background: linear-gradient(180deg, #131926 0%, #0e131d 100%);
+    background: var(--header-bg);
     border-bottom: 1px solid var(--border);
     gap: 14px;
   }
   .brand {
     display: flex; align-items: center; gap: 10px;
-    font-weight: 700; font-size: 15px; letter-spacing: 0.25px;
+    font-weight: 700; font-size: 15px; letter-spacing: 0.2px;
   }
-  .brand-badge {
-    width: 28px; height: 28px; border-radius: 8px;
-    background: linear-gradient(135deg, rgba(0,217,255,0.18), rgba(168,85,247,0.22));
-    border: 1px solid rgba(0,217,255,0.5);
-    display: grid; place-items: center; font-size: 11px; color: var(--accent); font-weight: 800;
+  .brand-mark {
+    width: 26px; height: 26px; display: block; flex-shrink: 0;
   }
   .dot {
     width: 8px; height: 8px; border-radius: 50%;
-    background: var(--danger); box-shadow: 0 0 8px rgba(248,113,113,0.65);
+    background: var(--danger); box-shadow: 0 0 7px rgba(239,68,68,0.55);
   }
-  .dot.on { background: var(--ok); box-shadow: 0 0 9px rgba(52,211,153,0.75); }
+  .dot.on { background: var(--ok); box-shadow: 0 0 8px rgba(0,184,169,0.65); }
 
   .metrics {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
   .chip {
-    background: rgba(255,255,255,0.035);
-    border: 1px solid var(--border-soft);
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
     border-radius: 999px;
     padding: 4px 10px; font-size: 11.5px; color: var(--muted);
     font-variant-numeric: tabular-nums;
@@ -78,53 +137,51 @@
     background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
     cursor: pointer; font-family: inherit;
   }
-  select.lang-select:hover { background: var(--panel-3); border-color: #3a4a6b; }
+  select.lang-select:hover { background: var(--panel-3); border-color: var(--border-hover); }
 
   /* Buttons */
   button {
     background: var(--panel-2); color: var(--text);
     border: 1px solid var(--border); border-radius: 8px;
     padding: 6px 11px; font-size: 12px; cursor: pointer;
-    transition: background .14s, border-color .14s, transform .06s;
+    transition: background .14s, border-color .14s, color .14s, transform .06s;
     font-family: inherit;
   }
-  button:hover { background: var(--panel-3); border-color: #3a4a6b; }
+  button:hover { background: var(--panel-3); border-color: var(--border-hover); }
   button:active { transform: translateY(1px); }
   button.primary {
-    background: linear-gradient(135deg, #00b8e6, #7c3aed);
-    border-color: transparent; font-weight: 600; color: #fff;
+    background: var(--accent);
+    border-color: transparent; font-weight: 600; color: var(--accent-fg);
   }
-  button.primary:hover { filter: brightness(1.08); }
-  button.danger { color: var(--danger); border-color: rgba(248,113,113,0.3); }
-  button.danger:hover { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.6); }
-  button.active { border-color: var(--accent); color: var(--accent); background: rgba(0,217,255,0.08); }
+  button.primary:hover { background: var(--accent-hover); border-color: transparent; }
+  button.danger { color: var(--danger); border-color: rgba(239,68,68,0.32); }
+  button.danger:hover { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.6); }
+  button.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   button.small { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
   button.icon-btn { padding: 3px 6px; font-size: 11px; border-radius: 6px; min-width: 24px; }
+  #btnTheme { font-size: 13px; padding: 3px 7px; min-width: 28px; }
 
   /* Main canvas stage */
   main {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 24px; gap: 14px; overflow: auto;
-    background:
-      radial-gradient(circle at 50% 35%, rgba(0,217,255,0.07) 0%, transparent 50%),
-      radial-gradient(circle at 50% 70%, rgba(168,85,247,0.06) 0%, transparent 55%),
-      #080b10;
+    background: var(--stage-bg);
   }
   .stage-shell {
     padding: 10px;
-    border-radius: 16px;
-    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015));
-    border: 1px solid rgba(255,255,255,0.08);
-    box-shadow: 0 30px 70px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
+    border-radius: 14px;
+    background: var(--stage-shell-bg);
+    border: 1px solid var(--stage-shell-border);
+    box-shadow: var(--stage-shell-shadow);
     width: min(874px, 100%);
   }
   .stage-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 854 / 480;
-    border-radius: 10px;
+    border-radius: 9px;
     overflow: hidden;
-    border: 1px solid #2a3954;
+    border: 1px solid var(--border);
     background: #000;
     user-select: none;
   }
@@ -137,20 +194,20 @@
   .overlay-layer { position: absolute; inset: 0; }
   .widget-handle {
     position: absolute;
-    border: 1px dashed rgba(0,217,255,0.35);
+    border: 1px dashed var(--accent-border);
     border-radius: 6px;
     cursor: grab;
     transition: border-color .1s, background .1s;
   }
-  .widget-handle:hover { border-color: rgba(0,217,255,0.9); background: rgba(0,217,255,0.06); }
+  .widget-handle:hover { border-color: var(--accent); background: var(--accent-soft); }
   .widget-handle.selected {
     border: 2px solid var(--accent);
-    background: rgba(0,217,255,0.09);
+    background: var(--accent-soft);
     cursor: grabbing;
   }
   .widget-handle .tag {
     position: absolute; top: -19px; left: 0;
-    background: var(--accent); color: #041019;
+    background: var(--accent); color: var(--accent-fg);
     font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
     white-space: nowrap; display: none; pointer-events: none;
   }
@@ -161,9 +218,9 @@
     width: min(874px, 100%); color: var(--muted); font-size: 11.5px;
   }
   .admin-warn {
-    background: rgba(251,191,36,0.12);
-    border: 1px solid rgba(251,191,36,0.4);
-    color: #fde68a;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
     padding: 7px 14px; border-radius: 8px; font-size: 12px;
     display: none; max-width: 874px; width: 100%;
   }
@@ -177,22 +234,23 @@
   .tabs {
     display: grid; grid-template-columns: 1fr 1fr;
     border-bottom: 1px solid var(--border);
-    background: #0d111a;
+    background: var(--tabs-bg);
   }
   .tabs button {
     border: none; border-radius: 0; padding: 12px; font-weight: 600;
     background: transparent; color: var(--muted);
     border-bottom: 2px solid transparent;
   }
+  .tabs button:hover { background: var(--item-hover); color: var(--text); }
   .tabs button.active {
-    color: var(--accent); border-bottom-color: var(--accent); background: rgba(0,217,255,0.05);
+    color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-soft);
   }
   .tab-body {
     flex: 1; overflow-y: auto; padding: 12px 14px 20px;
     display: flex; flex-direction: column; gap: 11px;
   }
   .tab-body::-webkit-scrollbar { width: 7px; }
-  .tab-body::-webkit-scrollbar-thumb { background: #263249; border-radius: 4px; }
+  .tab-body::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
   .tab-body.hidden { display: none; }
 
   .card {
@@ -201,6 +259,7 @@
     border-radius: var(--radius);
     padding: 11px 12px;
     display: flex; flex-direction: column; gap: 9px;
+    box-shadow: var(--card-shadow);
   }
   .card-title {
     font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
@@ -215,13 +274,13 @@
   .add-menu-wrap { position: relative; }
   .add-menu {
     position: absolute; right: 0; top: 30px; z-index: 30;
-    background: #141c2b; border: 1px solid #334360; border-radius: 10px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 10px;
+    box-shadow: var(--menu-shadow);
     padding: 6px; width: 225px;
     display: flex; flex-direction: column; gap: 2px;
   }
   .add-menu .group {
-    font-size: 10px; text-transform: uppercase; color: #64748b;
+    font-size: 10px; text-transform: uppercase; color: var(--muted);
     padding: 6px 8px 2px; letter-spacing: 0.6px; font-weight: 700;
   }
   .add-menu button {
@@ -229,27 +288,27 @@
     padding: 6px 9px; border-radius: 6px; font-size: 12px;
     display: flex; align-items: center; gap: 8px;
   }
-  .add-menu button:hover { background: rgba(0,217,255,0.12); color: var(--accent); }
+  .add-menu button:hover { background: var(--accent-soft); color: var(--accent); }
 
   /* Layer list */
   .widget-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
   .w-item {
     display: flex; align-items: center; gap: 7px;
     padding: 5px 7px; border-radius: 7px;
-    background: rgba(255,255,255,0.02); border: 1px solid transparent;
+    background: var(--item-bg); border: 1px solid transparent;
     cursor: pointer;
   }
-  .w-item:hover { background: rgba(255,255,255,0.05); }
-  .w-item.selected { border-color: var(--accent); background: rgba(0,217,255,0.09); }
+  .w-item:hover { background: var(--item-hover); }
+  .w-item.selected { border-color: var(--accent); background: var(--accent-soft); }
   .w-item .swatch {
     width: 15px; height: 15px; border-radius: 4px;
-    border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0;
+    border: 1px solid var(--border-hover); flex-shrink: 0;
   }
   .w-item .name {
     flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .w-item .type-tag {
-    font-size: 9.5px; color: var(--muted); background: rgba(255,255,255,0.06);
+    font-size: 9.5px; color: var(--muted); background: var(--tag-bg);
     padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
   }
   .layer-actions { display: flex; gap: 4px; align-items: center; }
@@ -267,7 +326,7 @@
   }
 
   input[type="text"], input[type="number"], select {
-    width: 100%; background: #0c111b; color: var(--text);
+    width: 100%; background: var(--input-bg); color: var(--text);
     border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 12px;
     font-family: inherit;
   }
@@ -276,36 +335,59 @@
   }
   input[type="color"] {
     width: 100%; height: 28px; padding: 1px; border: 1px solid var(--border);
-    border-radius: 6px; background: #0c111b; cursor: pointer;
+    border-radius: 6px; background: var(--input-bg); cursor: pointer;
   }
   input[type="range"] { width: 100%; accent-color: var(--accent); }
   input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 
   .grad-preview {
-    height: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16);
+    height: 12px; border-radius: 6px; border: 1px solid var(--border);
   }
   .seg {
     display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-    background: #0c111b; padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--input-bg); padding: 3px; border-radius: 8px; border: 1px solid var(--border);
   }
   .seg.seg3 { grid-template-columns: 1fr 1fr 1fr; }
   .seg button { border: none; background: transparent; padding: 5px 6px; font-size: 11px; border-radius: 6px; }
-  .seg button.active { background: var(--accent); color: #041019; font-weight: 700; }
+  .seg button.active { background: var(--accent); color: var(--accent-fg); font-weight: 700; }
 
   .presets { display: flex; flex-wrap: wrap; gap: 5px; }
   .preset-chip {
-    width: 26px; height: 20px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.25);
+    width: 26px; height: 20px; border-radius: 5px; border: 1px solid var(--border-hover);
     cursor: pointer; padding: 0;
   }
-  .media-list { display: flex; flex-direction: column; gap: 4px; max-height: 170px; overflow-y: auto; }
+  .media-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
   .media-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 6px 8px; border-radius: 7px; background: #0c111b; border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 8px; border-radius: 7px; background: var(--input-bg); border: 1px solid var(--border);
     cursor: pointer; font-size: 11.5px;
   }
   .media-item:hover { border-color: var(--accent); }
-  .media-item.active { border-color: var(--accent); background: rgba(0,217,255,0.1); }
-  .media-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .media-item.active { border-color: var(--accent); background: var(--accent-soft); }
+  .media-item.playing { border-color: var(--ok); box-shadow: inset 2px 0 0 var(--ok); }
+  .media-item .m-cb { flex: 0 0 15px; width: 15px; height: 15px; margin: 0; }
+  .media-item .m-play {
+    flex: 0 0 12px; color: var(--ok); font-size: 9px; text-align: center;
+  }
+  .media-item .m-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .media-item .m-meta { color: var(--muted); flex-shrink: 0; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .media-item .m-ext {
+    flex-shrink: 0; font-size: 9.5px; color: var(--warn); background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.3); padding: 0 4px; border-radius: 4px;
+  }
+  .media-item .m-del {
+    flex-shrink: 0; padding: 1px 5px; font-size: 10px; border-radius: 5px; line-height: 1.4;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+  }
+  .media-item .m-del:hover { color: var(--danger); border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+  .playlist-box {
+    background: var(--item-bg); border: 1px solid var(--border-soft);
+    border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .playlist-check {
+    display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text); cursor: pointer;
+  }
+  .playlist-hint { color: var(--muted); font-size: 10.5px; line-height: 1.35; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -313,7 +395,11 @@
 <div class="app">
   <header>
     <div class="brand">
-      <div class="brand-badge">LT</div>
+      <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="23" height="23" rx="6" stroke="var(--accent)" stroke-width="2"/>
+        <rect x="8" y="8" width="12" height="12" rx="2.5" fill="var(--accent)" opacity="0.22"/>
+        <path d="M9 14h10M14 9v10" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
       <span>LT360 Vision Studio</span>
       <span id="usbDot" class="dot" data-i18n-title="usb_status" title="USB status"></span>
     </div>
@@ -325,6 +411,7 @@
       <span class="chip">FPS <b id="mFps">--</b></span>
     </div>
     <div class="header-actions">
+      <button id="btnTheme" class="small icon-btn" aria-label="Theme" title="Switch to light theme">☀</button>
       <select id="langSelect" class="lang-select" aria-label="Language">
         <option value="en">EN</option>
         <option value="ru">RU</option>
@@ -614,7 +701,7 @@
             <button id="btnBrowseMedia" class="primary" data-i18n="bg_browse">Выбрать на ПК</button>
             <button id="btnUploadTrigger" data-i18n="bg_upload">Загрузить файл</button>
           </div>
-          <input type="file" id="uploadInput" class="hidden"
+          <input type="file" id="uploadInput" class="hidden" multiple
                  accept=".gif,.mp4,.webm,.mov,.mkv,.avi,.m4v,.png,.jpg,.jpeg,.webp,.bmp" />
           <label class="row">
             <span data-i18n="lbl_path">Путь</span>
@@ -627,6 +714,37 @@
               <option value="contain" data-i18n="fit_contain">Вписать (contain)</option>
             </select>
           </label>
+          <div class="playlist-box">
+            <div class="card-title">
+              <span data-i18n="sec_playlist">Ротация фонов</span>
+              <input type="checkbox" id="bgPlaylistEnabled" />
+            </div>
+            <div id="playlistControls" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+              <label class="row">
+                <span data-i18n="lbl_interval">Интервал (сек)</span>
+                <input type="number" id="bgPlaylistInterval" min="5" max="3600" />
+              </label>
+              <div class="presets" id="intervalPresets">
+                <button class="small" data-sec="15" id="pSec15">15s</button>
+                <button class="small" data-sec="30" id="pSec30">30s</button>
+                <button class="small" data-sec="60" id="pMin1">1m</button>
+                <button class="small" data-sec="300" id="pMin5">5m</button>
+              </div>
+              <label class="playlist-check">
+                <input type="checkbox" id="bgPlaylistShuffle" />
+                <span data-i18n="lbl_shuffle">Случайный порядок</span>
+              </label>
+              <label class="playlist-check">
+                <input type="checkbox" id="bgPlaylistFinishLoop" />
+                <span data-i18n="lbl_finish_loop">Доигрывать цикл GIF</span>
+              </label>
+              <div class="inline" style="align-items:center;">
+                <span id="playlistCount" style="color:var(--muted);font-size:11px;"></span>
+                <button id="btnMediaNext" class="small" style="flex:0 0 auto;" data-i18n="btn_next_media">Следующий ⏭</button>
+              </div>
+              <div class="playlist-hint" data-i18n="playlist_hint">Отметь галочками файлы ниже, которые участвуют в ротации.</div>
+            </div>
+          </div>
           <div class="card-title" style="margin-top:2px;" data-i18n="saved_media">Сохранённые фоны</div>
           <div class="media-list" id="mediaList"></div>
         </div>
@@ -861,6 +979,21 @@ const I18N = {
     p_dm: "DD.MM",
     p_day_dm: "Day, DD.MM",
     p_num: "Number",
+    sec_playlist: "Background rotation",
+    lbl_interval: "Interval (sec)",
+    lbl_shuffle: "Shuffle order",
+    lbl_finish_loop: "Finish current GIF loop",
+    btn_next_media: "Next ⏭",
+    playlist_selected: "Selected:",
+    media_delete_title: "Delete from media library",
+    media_delete_confirm: "Delete this file from media/?",
+    playlist_hint: "Check the files below to include them in rotation.",
+    sec_unit: "s",
+    min_unit: "m",
+    ext_badge: "EXT",
+    playing_now: "Playing now",
+    theme_to_light: "Switch to light theme",
+    theme_to_dark: "Switch to dark theme",
   },
   ru: {
     usb_status: "Статус USB",
@@ -998,6 +1131,21 @@ const I18N = {
     p_dm: "ДД.ММ",
     p_day_dm: "День, ДД.ММ",
     p_num: "Число",
+    sec_playlist: "Ротация фонов",
+    lbl_interval: "Интервал (сек)",
+    lbl_shuffle: "Случайный порядок",
+    lbl_finish_loop: "Доигрывать цикл GIF",
+    btn_next_media: "Следующий ⏭",
+    playlist_selected: "В ротации:",
+    media_delete_title: "Удалить из библиотеки media/",
+    media_delete_confirm: "Удалить этот файл из папки media/?",
+    playlist_hint: "Отметь галочками файлы ниже, которые участвуют в ротации.",
+    sec_unit: "с",
+    min_unit: "м",
+    ext_badge: "EXT",
+    playing_now: "Играет сейчас",
+    theme_to_light: "Переключить на светлую тему",
+    theme_to_dark: "Переключить на тёмную тему",
   },
   zh: {
     usb_status: "USB 状态",
@@ -1135,6 +1283,21 @@ const I18N = {
     p_dm: "日.月",
     p_day_dm: "星期, 日.月",
     p_num: "数字",
+    sec_playlist: "背景轮换",
+    lbl_interval: "间隔 (秒)",
+    lbl_shuffle: "随机顺序",
+    lbl_finish_loop: "播完当前 GIF 循环",
+    btn_next_media: "下一个 ⏭",
+    playlist_selected: "已选中:",
+    media_delete_title: "从 media/ 中删除",
+    media_delete_confirm: "确定从 media/ 文件夹删除此文件吗？",
+    playlist_hint: "勾选下方文件以加入轮换播放。",
+    sec_unit: "秒",
+    min_unit: "分",
+    ext_badge: "外部",
+    playing_now: "正在播放",
+    theme_to_light: "切换至浅色主题",
+    theme_to_dark: "切换至深色主题",
   },
   de: {
     usb_status: "USB-Status",
@@ -1272,6 +1435,21 @@ const I18N = {
     p_dm: "TT.MM",
     p_day_dm: "Tag, TT.MM",
     p_num: "Zahl",
+    sec_playlist: "Hintergrund-Rotation",
+    lbl_interval: "Intervall (Sek.)",
+    lbl_shuffle: "Zufällige Reihenfolge",
+    lbl_finish_loop: "GIF-Schleife zu Ende spielen",
+    btn_next_media: "Nächster ⏭",
+    playlist_selected: "Ausgewählt:",
+    media_delete_title: "Aus media/ löschen",
+    media_delete_confirm: "Diese Datei aus media/ löschen?",
+    playlist_hint: "Markiere unten die Dateien für die Rotation.",
+    sec_unit: "s",
+    min_unit: "m",
+    ext_badge: "EXT",
+    playing_now: "Läuft gerade",
+    theme_to_light: "Zum hellen Design wechseln",
+    theme_to_dark: "Zum dunklen Design wechseln",
   },
   es: {
     usb_status: "Estado USB",
@@ -1409,6 +1587,21 @@ const I18N = {
     p_dm: "DD.MM",
     p_day_dm: "Día, DD.MM",
     p_num: "Número",
+    sec_playlist: "Rotación de fondos",
+    lbl_interval: "Intervalo (seg)",
+    lbl_shuffle: "Orden aleatorio",
+    lbl_finish_loop: "Terminar ciclo GIF",
+    btn_next_media: "Siguiente ⏭",
+    playlist_selected: "En rotación:",
+    media_delete_title: "Eliminar de media/",
+    media_delete_confirm: "¿Eliminar este archivo de media/?",
+    playlist_hint: "Marca los archivos abajo para incluirlos en la rotación.",
+    sec_unit: "s",
+    min_unit: "m",
+    ext_badge: "EXT",
+    playing_now: "Reproduciendo",
+    theme_to_light: "Cambiar a tema claro",
+    theme_to_dark: "Cambiar a tema oscuro",
   },
 };
 
@@ -1423,6 +1616,27 @@ function detectLang() {
   if (nav.startsWith("de")) return "de";
   if (nav.startsWith("es")) return "es";
   return "en";
+}
+
+function detectTheme() {
+  try {
+    return localStorage.getItem("lt360_theme") === "light" ? "light" : "dark";
+  } catch (e) {
+    return "dark";
+  }
+}
+
+let currentTheme = detectTheme();
+
+function applyTheme(theme) {
+  currentTheme = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = currentTheme;
+  try { localStorage.setItem("lt360_theme", currentTheme); } catch (e) {}
+  const btn = $("btnTheme");
+  if (btn) {
+    btn.textContent = currentTheme === "light" ? "☾" : "☀";
+    btn.title = currentTheme === "light" ? t("theme_to_dark") : t("theme_to_light");
+  }
 }
 
 let currentLang = detectLang();
@@ -1445,6 +1659,7 @@ function applyLanguage(lang) {
     el.innerHTML = t(el.dataset.i18nHtml);
   });
   if ($("btnPause")) $("btnPause").textContent = paused ? t("resume") : t("pause");
+  if ($("btnTheme")) $("btnTheme").title = currentTheme === "light" ? t("theme_to_dark") : t("theme_to_light");
   if (config) {
     renderWidgetList();
     renderInspector();
@@ -1464,7 +1679,10 @@ let saveInFlight = false;
 let pendingSavePersist = null;
 let paused = false;
 let dragging = null;
+let activeMedia = "";
+let lastMediaItems = [];
 const SNAP_DIST = 6;
+const normPath = (p) => String(p || "").replace(/[\\/]+/g, "\\").toLowerCase();
 
 const $ = (id) => document.getElementById(id);
 const toUiY = (y) => 480 - Math.max(0, Math.min(480, Math.round(y)));
@@ -1715,6 +1933,23 @@ function renderBgTab() {
   $("dFpsVal").textContent = dev.fps ?? 20;
   $("dQuality").value = dev.jpeg_quality ?? 82;
   $("dQualityVal").textContent = dev.jpeg_quality ?? 82;
+
+  const plOn = !!bg.playlist_enabled;
+  $("bgPlaylistEnabled").checked = plOn;
+  $("playlistControls").classList.toggle("hidden", !plOn);
+  $("bgPlaylistInterval").value = bg.playlist_interval_s ?? 30;
+  $("bgPlaylistShuffle").checked = bg.playlist_shuffle !== false;
+  $("bgPlaylistFinishLoop").checked = bg.playlist_finish_loop !== false;
+  $("pSec15").textContent = `15${t("sec_unit")}`;
+  $("pSec30").textContent = `30${t("sec_unit")}`;
+  $("pMin1").textContent = `1${t("min_unit")}`;
+  $("pMin5").textContent = `5${t("min_unit")}`;
+  const curInt = +(bg.playlist_interval_s ?? 30);
+  $("intervalPresets").querySelectorAll("button[data-sec]").forEach(b => {
+    b.classList.toggle("active", +b.dataset.sec === curInt);
+  });
+  const count = Array.isArray(bg.playlist_items) ? bg.playlist_items.length : 0;
+  $("playlistCount").textContent = `${t("playlist_selected")} ${count}`;
 }
 
 function clearGuides() {
@@ -1806,7 +2041,7 @@ function onDragMove(e) {
         bestX = { dist, value: Math.round(candVal), guide };
       }
     };
-    tryX(427, { x1: 427, y1: 0, x2: 427, y2: 480, color: "#00d9ff", width: 1.5 });
+    tryX(427, { x1: 427, y1: 0, x2: 427, y2: 480, color: "#00b8a9", width: 1.5 });
     for (const nb of dragging.neighbors) {
       tryX(nb.cx, { x1: nb.cx, y1: Math.min(ny - hh, nb.y1) - 10, x2: nb.cx, y2: Math.max(ny + hh, nb.y2) + 10, color: "#f472b6", width: 1.5 });
       tryX(nb.x1 + hw, { x1: nb.x1, y1: Math.min(ny - hh, nb.y1) - 8, x2: nb.x1, y2: Math.max(ny + hh, nb.y2) + 8, color: "#a855f7", width: 1.25 });
@@ -1821,7 +2056,7 @@ function onDragMove(e) {
         bestY = { dist, value: Math.round(candVal), guide };
       }
     };
-    tryY(240, { x1: 0, y1: 240, x2: 854, y2: 240, color: "#00d9ff", width: 1.5 });
+    tryY(240, { x1: 0, y1: 240, x2: 854, y2: 240, color: "#00b8a9", width: 1.5 });
     for (const nb of dragging.neighbors) {
       tryY(nb.cy, { x1: Math.min(nx - hw, nb.x1) - 10, y1: nb.cy, x2: Math.max(nx + hw, nb.x2) + 10, y2: nb.cy, color: "#f472b6", width: 1.5 });
       tryY(nb.y1 + hh, { x1: Math.min(nx - hw, nb.x1) - 8, y1: nb.y1, x2: Math.max(nx + hw, nb.x2) + 8, y2: nb.y1, color: "#a855f7", width: 1.25 });
@@ -1887,27 +2122,139 @@ function makeNewWidget(type) {
   return base;
 }
 
+function renderMediaList(items) {
+  const el = $("mediaList");
+  el.innerHTML = "";
+  const bg = config.background;
+  const plItems = Array.isArray(bg.playlist_items) ? bg.playlist_items : [];
+  const plSet = new Set(plItems.map(normPath));
+  const merged = [];
+  const seen = new Set();
+
+  for (const it of (items || [])) {
+    const k = normPath(it.path);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    merged.push({ ...it, inLibrary: true });
+  }
+  for (const extPath of [bg.path, ...plItems]) {
+    if (!extPath) continue;
+    const k = normPath(extPath);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    const parts = extPath.split(/[\\/]/);
+    merged.push({ name: parts[parts.length - 1] || extPath, path: extPath, size_mb: null, inLibrary: false });
+  }
+
+  if (merged.length === 0) {
+    el.innerHTML = `<div style="color:#64748b;font-size:11px;">${t("media_empty")}</div>`;
+    return;
+  }
+
+  const activeKey = normPath(activeMedia || bg.path);
+  for (const item of merged) {
+    const k = normPath(item.path);
+    const isChecked = plSet.has(k);
+    const isPlaying = !!activeKey && k === activeKey;
+    const isSelected = normPath(bg.path) === k;
+
+    const row = document.createElement("div");
+    row.className = "media-item" + (isSelected && !bg.playlist_enabled ? " active" : "") + (isPlaying ? " playing" : "");
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.className = "m-cb";
+    cb.checked = isChecked;
+    cb.addEventListener("click", (e) => e.stopPropagation());
+    cb.addEventListener("change", () => {
+      togglePlaylistItem(item.path, cb.checked);
+    });
+
+    const play = document.createElement("span");
+    play.className = "m-play";
+    play.textContent = isPlaying ? "▶" : "";
+    if (isPlaying) play.title = t("playing_now");
+
+    const nm = document.createElement("span");
+    nm.className = "m-name";
+    nm.textContent = item.name;
+    nm.title = item.path;
+
+    row.append(cb, play, nm);
+
+    if (item.inLibrary && item.size_mb != null) {
+      const sz = document.createElement("span");
+      sz.className = "m-meta";
+      sz.textContent = `${item.size_mb} ${t("unit_mb")}`;
+      row.appendChild(sz);
+    } else {
+      const ext = document.createElement("span");
+      ext.className = "m-ext";
+      ext.textContent = t("ext_badge");
+      row.appendChild(ext);
+    }
+
+    if (item.inLibrary) {
+      const del = document.createElement("button");
+      del.className = "m-del";
+      del.textContent = "✕";
+      del.title = t("media_delete_title");
+      del.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!confirm(t("media_delete_confirm"))) return;
+        const r = await fetch("/api/media/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: item.path }),
+        });
+        if (r.ok) {
+          const d = await r.json();
+          config = d.config;
+          lastMediaItems = d.items || [];
+          renderBgTab();
+          renderMediaList(lastMediaItems);
+        }
+      });
+      row.appendChild(del);
+    }
+
+    row.onclick = () => {
+      if (bg.playlist_enabled) {
+        cb.checked = !cb.checked;
+        togglePlaylistItem(item.path, cb.checked);
+      } else {
+        bg.mode = "media";
+        bg.path = item.path;
+        renderBgTab();
+        scheduleSave(true, true);
+        renderMediaList(lastMediaItems);
+      }
+    };
+    el.appendChild(row);
+  }
+}
+
+function togglePlaylistItem(path, include) {
+  const bg = config.background;
+  const k = normPath(path);
+  let arr = Array.isArray(bg.playlist_items) ? bg.playlist_items.slice() : [];
+  if (include) {
+    if (!arr.some(x => normPath(x) === k)) arr.push(path);
+  } else {
+    arr = arr.filter(x => normPath(x) !== k);
+  }
+  bg.playlist_items = arr;
+  renderBgTab();
+  scheduleSave(true, true);
+  renderMediaList(lastMediaItems);
+}
+
 async function loadMediaList() {
   const res = await fetch("/api/media-list");
   if (!res.ok) return;
   const data = await res.json();
-  const el = $("mediaList");
-  el.innerHTML = "";
-  if (!data.items || data.items.length === 0) {
-    el.innerHTML = `<div style="color:#64748b;font-size:11px;">${t("media_empty")}</div>`;
-    return;
-  }
-  for (const item of data.items) {
-    const row = document.createElement("div");
-    row.className = "media-item" + (config.background.path === item.path ? " active" : "");
-    row.innerHTML = `<span>${item.name}</span><span style="color:#64748b;flex-shrink:0;">${item.size_mb} ${t("unit_mb")}</span>`;
-    row.onclick = () => {
-      config.background.mode = "media";
-      config.background.path = item.path;
-      renderBgTab(); scheduleSave(true, true); loadMediaList();
-    };
-    el.appendChild(row);
-  }
+  lastMediaItems = data.items || [];
+  renderMediaList(lastMediaItems);
 }
 
 function bindControls() {
@@ -2092,20 +2439,66 @@ function bindControls() {
     const res = await fetch("/api/browse-media", { method: "POST" });
     if (res.ok) {
       const data = await res.json();
-      if (!data.cancelled && data.config) { config = data.config; renderBgTab(); }
+      if (!data.cancelled && data.config) {
+        config = data.config;
+        renderBgTab();
+        renderMediaList(lastMediaItems);
+      }
     }
   };
   $("btnUploadTrigger").onclick = () => $("uploadInput").click();
   $("uploadInput").onchange = async () => {
-    const file = $("uploadInput").files[0];
-    if (!file) return;
-    const fd = new FormData(); fd.append("file", file);
-    const res = await fetch("/api/upload-media?filename=" + encodeURIComponent(file.name), { method: "POST", body: fd });
+    const files = Array.from($("uploadInput").files || []);
+    if (!files.length) return;
+    const fd = new FormData();
+    for (const f of files) fd.append("file", f);
+    const res = await fetch("/api/upload-media?filename=" + encodeURIComponent(files[0].name), { method: "POST", body: fd });
     if (res.ok) {
       const data = await res.json();
-      config = data.config; renderBgTab(); loadMediaList();
+      config = data.config;
+      lastMediaItems = data.items || [];
+      renderBgTab();
+      renderMediaList(lastMediaItems);
     }
     $("uploadInput").value = "";
+  };
+
+  // Playlist controls
+  $("bgPlaylistEnabled").onchange = () => {
+    config.background.playlist_enabled = $("bgPlaylistEnabled").checked;
+    renderBgTab();
+    scheduleSave(true, true);
+    renderMediaList(lastMediaItems);
+  };
+  $("bgPlaylistInterval").onchange = () => {
+    config.background.playlist_interval_s = Math.max(5, Math.min(3600, +$("bgPlaylistInterval").value || 30));
+    renderBgTab();
+    scheduleSave(true, true);
+  };
+  $("intervalPresets").querySelectorAll("button[data-sec]").forEach(btn => {
+    btn.onclick = () => {
+      config.background.playlist_interval_s = +btn.dataset.sec;
+      renderBgTab();
+      scheduleSave(true, true);
+    };
+  });
+  $("bgPlaylistShuffle").onchange = () => {
+    config.background.playlist_shuffle = $("bgPlaylistShuffle").checked;
+    scheduleSave(true, true);
+  };
+  $("bgPlaylistFinishLoop").onchange = () => {
+    config.background.playlist_finish_loop = $("bgPlaylistFinishLoop").checked;
+    scheduleSave(true, true);
+  };
+  $("btnMediaNext").onclick = async () => {
+    const res = await fetch("/api/media/next", { method: "POST" });
+    if (res.ok) {
+      const d = await res.json();
+      if (d.active_media) {
+        activeMedia = d.active_media;
+        renderMediaList(lastMediaItems);
+      }
+    }
   };
 
   // Theme Export / Import
@@ -2227,6 +2620,14 @@ async function pollStatus() {
 
     $("adminWarn").style.display = (s.cpu_temp == null && !s.is_admin) ? "block" : "none";
 
+    const nextActive = st.active_media || "";
+    if (nextActive !== activeMedia) {
+      activeMedia = nextActive;
+      if (!$("tabBg").classList.contains("hidden") && config) {
+        renderMediaList(lastMediaItems);
+      }
+    }
+
     if (st.boxes && !dragging) {
       boxes = st.boxes;
       renderOverlay();
@@ -2246,10 +2647,12 @@ async function init() {
     sel.appendChild(opt);
   }
 
+  $("btnTheme").onclick = () => applyTheme(currentTheme === "light" ? "dark" : "light");
   $("langSelect").onchange = () => applyLanguage($("langSelect").value);
   selectedId = config.widgets[0]?.id || null;
   bindControls();
   applyLanguage(currentLang);
+  applyTheme(currentTheme);
   connectPreview();
   pollStatus();
   setInterval(pollStatus, 900);

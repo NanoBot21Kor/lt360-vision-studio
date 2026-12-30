@@ -28,7 +28,7 @@ Standalone, lightweight, open-source Windows driver and offline visual drag-and-
 ## Features
 
 - **Direct WinUSB streaming** (`ctypes` → `setupapi.dll`, `kernel32.dll`, `winusb.dll`): ~5 ms/frame transfer, up to 30 FPS, no Zadig required (uses Windows built-in `winusb.inf`).
-- **Flexible backgrounds:** animated `GIF`/`WebP`, video (`MP4`/`WebM`/`MOV`/`MKV`/`AVI` via OpenCV), static images (`PNG`/`JPG`/`BMP`), solid color, linear gradient, global dim, and soft top/bottom edge vignette.
+- **Flexible backgrounds:** animated `GIF`/`WebP`, video (`MP4`/`WebM`/`MOV`/`MKV`/`AVI` via OpenCV), static images (`PNG`/`JPG`/`BMP`), solid color, linear gradient, global dim, and soft top/bottom edge vignette — plus **random playlist rotation** (per-file checkboxes, configurable interval, finish-current-GIF-loop option, multi-file upload, manual skip, and safe delete inside `media/`).
 - **Built-in hardware sensors (single process, no HWiNFO/AIDA required):**
   - **CPU:** load (WinAPI), effective clock matching Windows Task Manager (`pdh.dll`), temperature & package power (`LibreHardwareMonitorLib.dll` + `PawnIO`).
   - **GPU (NVIDIA):** temperature, load, VRAM (GB & %), power, clock (`nvml.dll`).
@@ -37,6 +37,7 @@ Standalone, lightweight, open-source Windows driver and offline visual drag-and-
 - **Per-widget styling:** individual system or custom `.ttf`/`.otf` font (`fonts/`), size, solid color or 2-color linear gradient (`0–360°`), **dynamic temperature-based color interpolation**, stroke, drop shadow, and translucent rounded backdrop pill.
 - **Offline visual web editor (`http://127.0.0.1:18540`):**
   - **5 built-in UI languages:** English (`EN`), Russian (`RU`), Chinese (`中文`), German (`DE`), Spanish (`ES`) — auto-detected from browser language with manual switcher.
+  - **Dark & Light themes (`☀ / ☾`):** DeepCool-inspired teal aesthetic with Dark as default (persisted in `localStorage`).
   - Live MJPEG stream (automatically pauses when the browser tab is hidden — near-zero idle overhead).
   - 60 FPS drag-and-drop with **magnetic smart alignment guides** (screen center + neighbor centers/edges; hold `Alt` to disable snap).
   - Intuitive bottom-up `Y` coordinate input (`0` = bottom, `480` = top), layer z-order, duplication, and JSON theme export/import.

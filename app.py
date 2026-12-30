@@ -154,10 +154,22 @@ class LT360App:
                 "actual_fps": round(self._actual_fps, 1),
                 "last_error": self._last_error,
                 "media_error": self.bg.last_error,
+                "active_media": self.bg.active_path,
                 "boxes": dict(self._boxes),
                 "sensors": self.sensors.get_snapshot().to_dict(),
                 "url": self.web.url,
             }
+
+    def next_media(self) -> str:
+        prev = self.bg.next_media()
+        self._wakeup.set()
+        deadline = time.perf_counter() + 0.25
+        while time.perf_counter() < deadline:
+            cur = self.bg.active_path
+            if cur and cur != prev:
+                return cur
+            time.sleep(0.02)
+        return self.bg.active_path
 
     def get_preview_jpeg(self) -> bytes:
         with self._lock:

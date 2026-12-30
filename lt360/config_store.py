@@ -113,6 +113,11 @@ def default_config() -> dict[str, Any]:
             "color1": "#0b1020",
             "color2": "#1d2b53",
             "gradient_angle": 135,
+            "playlist_enabled": False,
+            "playlist_items": [],
+            "playlist_shuffle": True,
+            "playlist_interval_s": 30,
+            "playlist_finish_loop": True,
         },
         "widgets": [
             make_widget_defaults(
@@ -333,6 +338,23 @@ def normalize_config(raw: dict[str, Any]) -> dict[str, Any]:
         fit = bg.get("fit", "cover")
         if fit not in ("cover", "contain"):
             fit = "cover"
+        raw_items = bg.get("playlist_items")
+        playlist_items: list[str] = []
+        seen_paths: set[str] = set()
+        if isinstance(raw_items, list):
+            for entry in raw_items:
+                if not isinstance(entry, str):
+                    continue
+                s = entry.strip()
+                if not s:
+                    continue
+                key = os.path.normcase(os.path.normpath(s))
+                if key in seen_paths:
+                    continue
+                seen_paths.add(key)
+                playlist_items.append(s)
+                if len(playlist_items) >= 200:
+                    break
         cfg["background"] = {
             "mode": mode,
             "path": str(bg.get("path", "") or ""),
@@ -343,6 +365,11 @@ def normalize_config(raw: dict[str, Any]) -> dict[str, Any]:
             "color1": _valid_hex(bg.get("color1"), "#0b1020"),
             "color2": _valid_hex(bg.get("color2"), "#1d2b53"),
             "gradient_angle": _clamp_int(bg.get("gradient_angle", 135), 0, 360, 135),
+            "playlist_enabled": bool(bg.get("playlist_enabled", False)),
+            "playlist_items": playlist_items,
+            "playlist_shuffle": bool(bg.get("playlist_shuffle", True)),
+            "playlist_interval_s": _clamp_int(bg.get("playlist_interval_s", 30), 5, 3600, 30),
+            "playlist_finish_loop": bool(bg.get("playlist_finish_loop", True)),
         }
 
     if isinstance(raw.get("widgets"), list) and len(raw["widgets"]) > 0:

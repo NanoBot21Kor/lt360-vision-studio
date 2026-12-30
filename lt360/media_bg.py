@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
+import random
 import threading
 import time
 from typing import Any
@@ -19,6 +21,10 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp"}
 ANIM_EXTS = {".gif", ".webp"}
 VIDEO_EXTS = {".mp4", ".webm", ".mov", ".mkv", ".avi", ".m4v"}
 MAX_GIF_FRAMES = 240
+
+
+def _norm_path_key(p: str) -> str:
+    return os.path.normcase(os.path.normpath(p))
 
 
 def hex_to_rgb(color: str, fallback: tuple[int, int, int] = (0, 0, 0)) -> tuple[int, int, int]:
@@ -155,7 +161,42 @@ class MediaBackground:
         self._video_dim: int = 0
         self._video_vtop: int = 0
         self._video_vbot: int = 0
+        self._active_path: str = ""
+        self._playlist_sig: tuple[Any, ...] | None = None
+        self._playlist_items: list[str] = []
+        self._playlist_queue: list[str] = []
+        self._playlist_current: str = ""
+        self._playlist_switched_at: float = 0.0
+        self._pending_next: bool = False
         self.last_error: str = ""
+
+    @property
+    def active_path(self) -> str:
+        with self._lock:
+            return self._active_path
+
+    def next_media(self) -> str:
+        with self._lock:
+            self._pending_next = True
+            return self._active_path
+
+    def _pick_next_unlocked(self, shuffle: bool) -> str:
+        if not self._playlist_items:
+            return ""
+        if not self._playlist_queue:
+            self._playlist_queue = list(self._playlist_items)
+            if shuffle:
+                random.shuffle(self._playlist_queue)
+            if (
+                len(self._playlist_queue) > 1
+                and self._playlist_current
+                and _norm_path_key(self._playlist_queue[0]) == _norm_path_key(self._playlist_current)
+            ):
+                self._playlist_queue[0], self._playlist_queue[-1] = self._playlist_queue[-1], self._playlist_queue[0]
+        picked = self._playlist_queue.pop(0)
+        self._playlist_current = picked
+        self._playlist_switched_at = time.perf_counter()
+        return picked
 
     @property
     def is_animated(self) -> bool:
@@ -173,6 +214,74 @@ class MediaBackground:
         c2 = str(bg_cfg.get("color2", "#1d2b53"))
         angle = int(bg_cfg.get("gradient_angle", 135))
 
+        playlist_enabled = bool(bg_cfg.get("playlist_enabled", False))
+        if mode == "media" and playlist_enabled:
+            valid_items: list[str] = []
+            seen_keys: set[str] = set()
+            for raw_item in bg_cfg.get("playlist_items") or []:
+                if not isinstance(raw_item, str):
+                    continue
+                s = raw_item.strip()
+                if not s:
+                    continue
+                k = _norm_path_key(s)
+                if k in seen_keys:
+                    continue
+                if Path(s).is_file():
+                    seen_keys.add(k)
+                    valid_items.append(s)
+
+            if valid_items:
+                shuffle = bool(bg_cfg.get("playlist_shuffle", True))
+                try:
+                    interval_s = max(5, min(3600, int(bg_cfg.get("playlist_interval_s", 30))))
+                except (TypeError, ValueError):
+                    interval_s = 30
+                finish_loop = bool(bg_cfg.get("playlist_finish_loop", True))
+                with self._lock:
+                    sig = (tuple(_norm_path_key(x) for x in valid_items), shuffle)
+                    if sig != self._playlist_sig:
+                        self._playlist_sig = sig
+                        self._playlist_items = list(valid_items)
+                        cur_key = _norm_path_key(self._playlist_current) if self._playlist_current else ""
+                        matched = next((x for x in valid_items if _norm_path_key(x) == cur_key), None)
+                        if matched is not None:
+                            self._playlist_current = matched
+                            rem = [x for x in valid_items if _norm_path_key(x) != cur_key]
+                            if shuffle:
+                                random.shuffle(rem)
+                            self._playlist_queue = rem
+                        else:
+                            self._playlist_queue = []
+                            self._pick_next_unlocked(shuffle)
+
+                    now = time.perf_counter()
+                    force_next = self._pending_next
+                    self._pending_next = False
+                    if force_next and len(self._playlist_items) > 1:
+                        self._pick_next_unlocked(shuffle)
+                    elif len(self._playlist_items) > 1:
+                        elapsed_s = now - self._playlist_switched_at
+                        if finish_loop and self._gif_frames and self._gif_total_ms > 0.0:
+                            loop_s = self._gif_total_ms / 1000.0
+                            target_s = math.ceil(interval_s / loop_s) * loop_s
+                            due = (now - self._gif_start_t) >= target_s
+                        else:
+                            due = elapsed_s >= interval_s
+                        if due:
+                            self._pick_next_unlocked(shuffle)
+                    path = self._playlist_current
+            else:
+                with self._lock:
+                    self._playlist_sig = None
+                    self._playlist_current = ""
+                    self._playlist_queue = []
+                    self._pending_next = False
+        else:
+            with self._lock:
+                self._playlist_sig = None
+                self._pending_next = False
+
         mtime = 0
         if mode == "media" and path:
             p = Path(path)
@@ -184,6 +293,7 @@ class MediaBackground:
 
         key = (mode, path, mtime, fit, dim, vtop, vbot, c1, c2, angle)
         with self._lock:
+            self._active_path = path if mode == "media" else ""
             if key == self._key:
                 return
             self._release_video_unlocked()
